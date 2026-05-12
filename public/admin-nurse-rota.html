@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nurse Rota — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+
+/* Rota cards */
+.rota-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:4px; }
+.rota-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px; cursor:pointer; transition:box-shadow .15s,border-color .15s; }
+.rota-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); border-color:var(--teal); }
+.rota-card.selected { border-color:var(--teal); box-shadow:0 0 0 2px rgba(20,184,166,.2); }
+.rota-card-title { font-weight:700; font-size:15px; margin-bottom:6px; }
+.rota-card-meta { font-size:12.5px; color:var(--text-light); display:flex; flex-direction:column; gap:3px; }
+.rota-card-actions { display:flex; gap:8px; margin-top:14px; }
+
+/* Rota grid */
+.rota-grid-wrap { overflow-x:auto; }
+.rota-grid { border-collapse:collapse; min-width:600px; width:100%; }
+.rota-grid th, .rota-grid td { border:1px solid var(--border); padding:7px 8px; font-size:12.5px; white-space:nowrap; }
+.rota-grid th { background:#f8fafc; font-weight:600; text-align:center; }
+.rota-grid td.nurse-name { font-weight:500; min-width:160px; white-space:normal; }
+.rota-grid td.nurse-phone { color:var(--text-light); font-size:11.5px; min-width:120px; }
+.shift-cell { text-align:center; cursor:pointer; border-radius:6px; transition:background .1s; user-select:none; }
+.shift-off     { background:#f1f5f9; color:#94a3b8; }
+.shift-morning { background:#d1fae5; color:#065f46; }
+.shift-evening { background:#fef3c7; color:#92400e; }
+.shift-night   { background:#e0e7ff; color:#3730a3; }
+.shift-leave   { background:#fee2e2; color:#991b1b; }
+
+/* View toggle */
+.view-toggle { display:flex; gap:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.view-btn { padding:6px 16px; font-size:13px; font-weight:500; cursor:pointer; background:#fff; border:none; color:var(--text-light); transition:background .15s; }
+.view-btn.active { background:var(--teal); color:#fff; }
+
+.week-nav { display:flex; align-items:center; gap:12px; }
+.week-nav button { background:none; border:1px solid var(--border); border-radius:6px; padding:4px 10px; cursor:pointer; font-size:13px; }
+.week-nav span { font-weight:600; font-size:13.5px; min-width:200px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">Leave Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+      <div class="nav-section">Scheduling</div>
+      <a href="admin-attendance.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        Attendance
+      </a>
+      <a href="admin-nurse-rota.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Nurse Rota
+      </a>
+      <a href="admin-driver-schedule.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Driver Schedule
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Nurse Rota</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openCreateRotaModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        New Rota
+      </button>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Rota List View -->
+      <div id="viewList">
+        <div id="rotaCards" class="rota-cards"></div>
+        <div id="emptyRotas" style="display:none;text-align:center;padding:56px 20px;color:var(--text-light)">No rotas yet. Create one to get started.</div>
+      </div>
+
+      <!-- Rota Grid View -->
+      <div id="viewGrid" style="display:none">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="showListView()">← All Rotas</button>
+              <strong id="gridRotaTitle" style="font-size:15px"></strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div class="week-nav">
+                <button onclick="prevWeek()">&#8592;</button>
+                <span id="weekLabel"></span>
+                <button onclick="nextWeek()">&#8594;</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="openAddNurseModal()">+ Add Nurse</button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px">
+            <span style="background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:99px;font-weight:600">Morning</span>
+            <span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:99px;font-weight:600">Evening</span>
+            <span style="background:#e0e7ff;color:#3730a3;padding:2px 10px;border-radius:99px;font-weight:600">Night</span>
+            <span style="background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:99px;font-weight:600">Leave</span>
+            <span style="background:#f1f5f9;color:#94a3b8;padding:2px 10px;border-radius:99px;font-weight:600">Off</span>
+            <span style="color:var(--text-light);font-size:11.5px;align-self:center">Click a cell to cycle shifts</span>
+          </div>
+
+          <div class="rota-grid-wrap">
+            <table class="rota-grid" id="rotaGrid">
+              <thead id="rotaGridHead"></thead>
+              <tbody id="rotaGridBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Create/Edit Rota Modal -->
+<div class="modal-overlay" id="rotaModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title" id="rotaModalTitle">Create Rota</div>
+      <button class="modal-close" onclick="closeModal('rotaModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="rm-id">
+      <div class="field-group">
+        <label>Rota Title <span style="color:var(--red)">*</span></label>
+        <input type="text" id="rm-title" placeholder="e.g. Week 20 — ICU Rota">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label>Facility</label>
+          <select id="rm-facility"><option value="">— None —</option></select>
+        </div>
+        <div class="field-group">
+          <label>Department</label>
+          <input type="text" id="rm-department" placeholder="e.g. ICU, Ward A">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label>Start Date</label>
+          <input type="date" id="rm-start">
+        </div>
+        <div class="field-group">
+          <label>End Date</label>
+          <input type="date" id="rm-end">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Notes</label>
+        <textarea id="rm-notes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('rotaModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRota()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Nurse to Rota Modal -->
+<div class="modal-overlay" id="addNurseModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Add Nurse to Rota</div>
+      <button class="modal-close" onclick="closeModal('addNurseModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Select Employee</label>
+        <select id="nurse-select"><option value="">Select…</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addNurseModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addNurse()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allRotas = [], allEmployees = [], allFacilities = [];
+let currentRotaId = null, currentShifts = [], currentNurseIds = [];
+let weekStart = null;
+
+const SHIFT_CYCLE = ['off','morning','evening','night','leave'];
+const SHIFT_LABELS = { off:'Off', morning:'Morning', evening:'Evening', night:'Night', leave:'Leave' };
+
+async function init() {
+  const who = await API.checkAuth();
+  if (!who || who.role !== 'admin') { location.href = 'index.html'; return; }
+  document.getElementById('sidebarUser').textContent = who.name || 'Admin';
+
+  const [rotas, emps, facs] = await Promise.all([
+    API.get('get_rotas'),
+    API.get('get_employees'),
+    API.get('get_facilities')
+  ]);
+
+  allRotas      = rotas?.rotas     || [];
+  allEmployees  = (emps?.employees || []).filter(e => e.status === 'active');
+  allFacilities = facs?.facilities || [];
+
+  populateFacilitySelect();
+  renderRotaCards();
+
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('appWrap').style.display = '';
+}
+
+function populateFacilitySelect() {
+  const opts = allFacilities.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  document.getElementById('rm-facility').innerHTML = '<option value="">— None —</option>' + opts;
+}
+
+function getFacilityName(id) {
+  const f = allFacilities.find(x => x.id === id);
+  return f ? f.name : '';
+}
+
+function renderRotaCards() {
+  const container = document.getElementById('rotaCards');
+  const empty     = document.getElementById('emptyRotas');
+  if (!allRotas.length) { container.innerHTML = ''; empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  document.getElementById('summaryText').textContent = `${allRotas.length} rota${allRotas.length !== 1 ? 's' : ''}`;
+  container.innerHTML = allRotas.map(r => `
+    <div class="rota-card" onclick="openGridView('${r.id}')">
+      <div class="rota-card-title">${r.title}</div>
+      <div class="rota-card-meta">
+        ${r.facility_id ? `<span>📍 ${getFacilityName(r.facility_id)}</span>` : ''}
+        ${r.department  ? `<span>🏥 ${r.department}</span>` : ''}
+        ${r.start_date  ? `<span>📅 ${r.start_date}${r.end_date ? ' → ' + r.end_date : ''}</span>` : ''}
+        ${r.notes       ? `<span style="color:var(--text-light)">${r.notes}</span>` : ''}
+      </div>
+      <div class="rota-card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost btn-sm" onclick="openEditRotaModal('${r.id}')">Edit</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none" onclick="deleteRota('${r.id}')">Delete</button>
+        <button class="btn btn-primary btn-sm" onclick="openGridView('${r.id}')">Open Grid →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- Rota modal ----
+function openCreateRotaModal() {
+  document.getElementById('rm-id').value         = '';
+  document.getElementById('rm-title').value      = '';
+  document.getElementById('rm-facility').value   = '';
+  document.getElementById('rm-department').value = '';
+  document.getElementById('rm-start').value      = '';
+  document.getElementById('rm-end').value        = '';
+  document.getElementById('rm-notes').value      = '';
+  document.getElementById('rotaModalTitle').textContent = 'Create Rota';
+  document.getElementById('rotaModal').classList.add('show');
+}
+
+function openEditRotaModal(id) {
+  const r = allRotas.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('rm-id').value         = r.id;
+  document.getElementById('rm-title').value      = r.title;
+  document.getElementById('rm-facility').value   = r.facility_id || '';
+  document.getElementById('rm-department').value = r.department  || '';
+  document.getElementById('rm-start').value      = r.start_date  || '';
+  document.getElementById('rm-end').value        = r.end_date    || '';
+  document.getElementById('rm-notes').value      = r.notes       || '';
+  document.getElementById('rotaModalTitle').textContent = 'Edit Rota';
+  document.getElementById('rotaModal').classList.add('show');
+}
+
+async function saveRota() {
+  const title = document.getElementById('rm-title').value.trim();
+  if (!title) { API.showToast('Title is required.', 'error'); return; }
+  const data = {
+    id:         document.getElementById('rm-id').value || undefined,
+    title,
+    facility_id: document.getElementById('rm-facility').value,
+    department:  document.getElementById('rm-department').value.trim(),
+    start_date:  document.getElementById('rm-start').value,
+    end_date:    document.getElementById('rm-end').value,
+    notes:       document.getElementById('rm-notes').value.trim()
+  };
+  const action = data.id ? 'update_rota' : 'create_rota';
+  const res = await API.post(action, data);
+  if (res?.success) {
+    API.showToast('Rota saved.', 'success');
+    closeModal('rotaModal');
+    const rotas = await API.get('get_rotas');
+    allRotas = rotas?.rotas || [];
+    renderRotaCards();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+async function deleteRota(id) {
+  if (!confirm('Delete this rota and all its shifts?')) return;
+  const res = await API.post('delete_rota', { id });
+  if (res?.success) {
+    API.showToast('Rota deleted.', 'success');
+    if (currentRotaId === id) showListView();
+    const rotas = await API.get('get_rotas');
+    allRotas = rotas?.rotas || [];
+    renderRotaCards();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+// ---- Grid view ----
+async function openGridView(rotaId) {
+  currentRotaId = rotaId;
+  const rota = allRotas.find(r => r.id === rotaId);
+  document.getElementById('gridRotaTitle').textContent = rota?.title || '';
+  document.getElementById('viewList').style.display = 'none';
+  document.getElementById('viewGrid').style.display = '';
+
+  // Set week to rota start_date if available, else today
+  const startStr = rota?.start_date;
+  const base = startStr ? new Date(startStr) : new Date();
+  base.setHours(0,0,0,0);
+  const dow = base.getDay();
+  weekStart = new Date(base);
+  weekStart.setDate(base.getDate() - dow); // Sunday
+
+  await loadGridData();
+}
+
+function showListView() {
+  document.getElementById('viewList').style.display = '';
+  document.getElementById('viewGrid').style.display = 'none';
+  currentRotaId = null;
+}
+
+async function loadGridData() {
+  const res = await API.get('get_rota_shifts', `rota_id=${currentRotaId}`);
+  currentShifts   = res?.shifts    || [];
+  currentNurseIds = res?.nurse_ids || [];
+  renderGrid();
+}
+
+function getWeekDates() {
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    return d;
+  });
+}
+
+function fmtDate(d) {
+  return d.toISOString().slice(0,10);
+}
+
+function fmtDay(d) {
+  return d.toLocaleDateString('en-AE', {weekday:'short', month:'short', day:'numeric'});
+}
+
+function getShift(empId, dateStr) {
+  return currentShifts.find(s => s.employee_id === empId && s.shift_date === dateStr);
+}
+
+function renderGrid() {
+  const dates = getWeekDates();
+  const head  = document.getElementById('rotaGridHead');
+  const body  = document.getElementById('rotaGridBody');
+
+  const weekEnd = dates[6];
+  document.getElementById('weekLabel').textContent = `${fmtDay(dates[0])} – ${fmtDay(weekEnd)}`;
+
+  head.innerHTML = `<tr>
+    <th style="text-align:left">Nurse</th>
+    <th style="text-align:left;min-width:110px">Phone</th>
+    ${dates.map(d => `<th>${fmtDay(d)}</th>`).join('')}
+    <th></th>
+  </tr>`;
+
+  if (!currentNurseIds.length) {
+    body.innerHTML = `<tr><td colspan="${9 + dates.length}" style="text-align:center;padding:32px;color:var(--text-light)">No nurses in this rota. Click "Add Nurse" to begin.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = currentNurseIds.map(empId => {
+    const emp = allEmployees.find(e => e.id === empId) || { id: empId, name: empId, phone: '' };
+    const cells = dates.map(d => {
+      const dateStr = fmtDate(d);
+      const shift   = getShift(empId, dateStr);
+      const type    = shift?.shift_type || 'off';
+      return `<td class="shift-cell shift-${type}" data-emp="${empId}" data-date="${dateStr}" onclick="cycleShift('${empId}','${dateStr}')" title="Click to change">${SHIFT_LABELS[type]}</td>`;
+    }).join('');
+    return `<tr>
+      <td class="nurse-name">${emp.name}</td>
+      <td class="nurse-phone">${emp.phone ? `<a href="tel:${emp.phone}" style="color:var(--teal)">${emp.phone}</a>` : '—'}</td>
+      ${cells}
+      <td><button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;white-space:nowrap" onclick="removeNurse('${empId}')">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function cycleShift(empId, dateStr) {
+  const shift = getShift(empId, dateStr);
+  const current = shift?.shift_type || 'off';
+  const nextIdx = (SHIFT_CYCLE.indexOf(current) + 1) % SHIFT_CYCLE.length;
+  const next    = SHIFT_CYCLE[nextIdx];
+
+  const res = await API.post('set_rota_shift', {
+    rota_id: currentRotaId,
+    employee_id: empId,
+    shift_date: dateStr,
+    shift_type: next
+  });
+  if (res?.success) {
+    // Update local state
+    const idx = currentShifts.findIndex(s => s.employee_id === empId && s.shift_date === dateStr);
+    if (idx >= 0) { currentShifts[idx].shift_type = next; }
+    else { currentShifts.push({ employee_id: empId, shift_date: dateStr, shift_type: next }); }
+    // Update cell directly for instant feedback
+    const cell = document.querySelector(`td[data-emp="${empId}"][data-date="${dateStr}"]`);
+    if (cell) {
+      cell.className = `shift-cell shift-${next}`;
+      cell.textContent = SHIFT_LABELS[next];
+    }
+  } else {
+    API.showToast(res?.error || 'Failed to update shift.', 'error');
+  }
+}
+
+function prevWeek() { weekStart.setDate(weekStart.getDate() - 7); renderGrid(); }
+function nextWeek() { weekStart.setDate(weekStart.getDate() + 7); renderGrid(); }
+
+// Add/Remove Nurse
+function openAddNurseModal() {
+  const inRota = new Set(currentNurseIds);
+  const available = allEmployees.filter(e => !inRota.has(e.id));
+  document.getElementById('nurse-select').innerHTML =
+    '<option value="">Select nurse…</option>' +
+    available.map(e => `<option value="${e.id}">${e.name}${e.phone ? ' — ' + e.phone : ''}</option>`).join('');
+  document.getElementById('addNurseModal').classList.add('show');
+}
+
+async function addNurse() {
+  const empId = document.getElementById('nurse-select').value;
+  if (!empId) { API.showToast('Select a nurse.', 'error'); return; }
+  const res = await API.post('add_rota_nurse', { rota_id: currentRotaId, employee_id: empId });
+  if (res?.success) {
+    API.showToast('Nurse added.', 'success');
+    closeModal('addNurseModal');
+    await loadGridData();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+async function removeNurse(empId) {
+  const emp = allEmployees.find(e => e.id === empId);
+  if (!confirm(`Remove ${emp?.name || empId} from this rota?`)) return;
+  const res = await API.post('remove_rota_nurse', { rota_id: currentRotaId, employee_id: empId });
+  if (res?.success) {
+    API.showToast('Removed.', 'success');
+    await loadGridData();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function doLogout() { API.post('logout').then(() => { location.href='index.html'; }); }
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+init();
+</script>
+</body>
+</html>

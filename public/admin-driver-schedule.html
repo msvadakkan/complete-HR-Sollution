@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Schedule — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+
+.sched-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-top:4px; }
+.sched-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px; cursor:pointer; transition:box-shadow .15s,border-color .15s; }
+.sched-card:hover { box-shadow:0 4px 16px rgba(0,0,0,.08); border-color:var(--teal); }
+.sched-card-title { font-weight:700; font-size:15px; margin-bottom:6px; }
+.sched-card-meta { font-size:12.5px; color:var(--text-light); display:flex; flex-direction:column; gap:3px; }
+.sched-card-actions { display:flex; gap:8px; margin-top:14px; }
+
+.sched-grid { border-collapse:collapse; min-width:700px; width:100%; }
+.sched-grid th, .sched-grid td { border:1px solid var(--border); padding:7px 8px; font-size:12.5px; }
+.sched-grid th { background:#f8fafc; font-weight:600; text-align:center; white-space:nowrap; }
+.sched-grid td.driver-name { font-weight:500; min-width:160px; white-space:normal; }
+.sched-grid td.driver-phone { color:var(--text-light); font-size:11.5px; min-width:110px; }
+.shift-cell { text-align:center; cursor:pointer; border-radius:4px; transition:background .1s; }
+.shift-off     { background:#f1f5f9; color:#94a3b8; }
+.shift-morning { background:#d1fae5; color:#065f46; }
+.shift-evening { background:#fef3c7; color:#92400e; }
+.shift-night   { background:#e0e7ff; color:#3730a3; }
+.shift-leave   { background:#fee2e2; color:#991b1b; }
+.shift-has-route { font-size:10px; display:block; color:inherit; opacity:.75; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:90px; }
+
+.week-nav { display:flex; align-items:center; gap:12px; }
+.week-nav button { background:none; border:1px solid var(--border); border-radius:6px; padding:4px 10px; cursor:pointer; font-size:13px; }
+.week-nav span { font-weight:600; font-size:13.5px; min-width:200px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">Leave Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+      <div class="nav-section">Scheduling</div>
+      <a href="admin-attendance.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        Attendance
+      </a>
+      <a href="admin-nurse-rota.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Nurse Rota
+      </a>
+      <a href="admin-driver-schedule.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Driver Schedule
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Driver Schedule</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openCreateSchedModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        New Schedule
+      </button>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Schedule List -->
+      <div id="viewList">
+        <div id="schedCards" class="sched-cards"></div>
+        <div id="emptyScheds" style="display:none;text-align:center;padding:56px 20px;color:var(--text-light)">No schedules yet. Create one to get started.</div>
+      </div>
+
+      <!-- Schedule Grid -->
+      <div id="viewGrid" style="display:none">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="showListView()">← All Schedules</button>
+              <strong id="gridSchedTitle" style="font-size:15px"></strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div class="week-nav">
+                <button onclick="prevWeek()">&#8592;</button>
+                <span id="weekLabel"></span>
+                <button onclick="nextWeek()">&#8594;</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="openAddDriverModal()">+ Add Driver</button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:12px">
+            <span style="background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:99px;font-weight:600">Morning</span>
+            <span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:99px;font-weight:600">Evening</span>
+            <span style="background:#e0e7ff;color:#3730a3;padding:2px 10px;border-radius:99px;font-weight:600">Night</span>
+            <span style="background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:99px;font-weight:600">Leave</span>
+            <span style="background:#f1f5f9;color:#94a3b8;padding:2px 10px;border-radius:99px;font-weight:600">Off</span>
+            <span style="color:var(--text-light);font-size:11.5px;align-self:center">Click a cell to edit shift details</span>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="sched-grid" id="schedGrid">
+              <thead id="schedGridHead"></thead>
+              <tbody id="schedGridBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Create/Edit Schedule Modal -->
+<div class="modal-overlay" id="schedModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title" id="schedModalTitle">Create Schedule</div>
+      <button class="modal-close" onclick="closeModal('schedModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="sm-id">
+      <div class="field-group">
+        <label>Schedule Title <span style="color:var(--red)">*</span></label>
+        <input type="text" id="sm-title" placeholder="e.g. May Week 3 Drivers">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label>Facility</label>
+          <select id="sm-facility"><option value="">— None —</option></select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label>Start Date</label>
+          <input type="date" id="sm-start">
+        </div>
+        <div class="field-group">
+          <label>End Date</label>
+          <input type="date" id="sm-end">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Notes</label>
+        <textarea id="sm-notes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('schedModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSchedule()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Driver Modal -->
+<div class="modal-overlay" id="addDriverModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Add Driver to Schedule</div>
+      <button class="modal-close" onclick="closeModal('addDriverModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Select Employee</label>
+        <select id="driver-select"><option value="">Select…</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addDriverModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addDriver()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Shift Modal -->
+<div class="modal-overlay" id="shiftModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title" id="shiftModalTitle">Edit Shift</div>
+      <button class="modal-close" onclick="closeModal('shiftModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="sh-emp">
+      <input type="hidden" id="sh-date">
+      <div class="field-group">
+        <label>Shift Type</label>
+        <select id="sh-type">
+          <option value="off">Off</option>
+          <option value="morning">Morning</option>
+          <option value="evening">Evening</option>
+          <option value="night">Night</option>
+          <option value="leave">Leave</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label>Start Time</label>
+          <input type="time" id="sh-start">
+        </div>
+        <div class="field-group">
+          <label>End Time</label>
+          <input type="time" id="sh-end">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Pickup Location</label>
+        <input type="text" id="sh-pickup" placeholder="e.g. Al Nahda, Dubai">
+      </div>
+      <div class="field-group">
+        <label>Drop Location</label>
+        <input type="text" id="sh-drop" placeholder="e.g. Deira City Centre">
+      </div>
+      <div class="field-group">
+        <label>Vehicle</label>
+        <input type="text" id="sh-vehicle" placeholder="e.g. Toyota Hiace — DXB 12345">
+      </div>
+      <div class="field-group">
+        <label>Notes</label>
+        <textarea id="sh-notes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('shiftModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveShift()">Save Shift</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allSchedules = [], allEmployees = [], allFacilities = [];
+let currentSchedId = null, currentShifts = [], currentDriverIds = [];
+let weekStart = null;
+
+const SHIFT_LABELS = { off:'Off', morning:'Morning', evening:'Evening', night:'Night', leave:'Leave' };
+
+async function init() {
+  const who = await API.checkAuth();
+  if (!who || who.role !== 'admin') { location.href = 'index.html'; return; }
+  document.getElementById('sidebarUser').textContent = who.name || 'Admin';
+
+  const [scheds, emps, facs] = await Promise.all([
+    API.get('get_driver_schedules'),
+    API.get('get_employees'),
+    API.get('get_facilities')
+  ]);
+
+  allSchedules  = scheds?.schedules || [];
+  allEmployees  = (emps?.employees || []).filter(e => e.status === 'active');
+  allFacilities = facs?.facilities || [];
+
+  populateFacilitySelect();
+  renderSchedCards();
+
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('appWrap').style.display = '';
+}
+
+function populateFacilitySelect() {
+  const opts = allFacilities.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  ['sm-facility'].forEach(id => {
+    document.getElementById(id).innerHTML = '<option value="">— None —</option>' + opts;
+  });
+}
+
+function getFacilityName(id) {
+  const f = allFacilities.find(x => x.id === id);
+  return f ? f.name : '';
+}
+
+function renderSchedCards() {
+  const container = document.getElementById('schedCards');
+  const empty     = document.getElementById('emptyScheds');
+  if (!allSchedules.length) { container.innerHTML = ''; empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  document.getElementById('summaryText').textContent = `${allSchedules.length} schedule${allSchedules.length !== 1 ? 's' : ''}`;
+  container.innerHTML = allSchedules.map(s => `
+    <div class="sched-card" onclick="openGridView('${s.id}')">
+      <div class="sched-card-title">${s.title}</div>
+      <div class="sched-card-meta">
+        ${s.facility_id ? `<span>📍 ${getFacilityName(s.facility_id)}</span>` : ''}
+        ${s.start_date  ? `<span>📅 ${s.start_date}${s.end_date ? ' → ' + s.end_date : ''}</span>` : ''}
+        ${s.notes       ? `<span>${s.notes}</span>` : ''}
+      </div>
+      <div class="sched-card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost btn-sm" onclick="openEditSchedModal('${s.id}')">Edit</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none" onclick="deleteSchedule('${s.id}')">Delete</button>
+        <button class="btn btn-primary btn-sm" onclick="openGridView('${s.id}')">Open Grid →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCreateSchedModal() {
+  document.getElementById('sm-id').value       = '';
+  document.getElementById('sm-title').value    = '';
+  document.getElementById('sm-facility').value = '';
+  document.getElementById('sm-start').value    = '';
+  document.getElementById('sm-end').value      = '';
+  document.getElementById('sm-notes').value    = '';
+  document.getElementById('schedModalTitle').textContent = 'Create Schedule';
+  document.getElementById('schedModal').classList.add('show');
+}
+
+function openEditSchedModal(id) {
+  const s = allSchedules.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('sm-id').value       = s.id;
+  document.getElementById('sm-title').value    = s.title;
+  document.getElementById('sm-facility').value = s.facility_id || '';
+  document.getElementById('sm-start').value    = s.start_date  || '';
+  document.getElementById('sm-end').value      = s.end_date    || '';
+  document.getElementById('sm-notes').value    = s.notes       || '';
+  document.getElementById('schedModalTitle').textContent = 'Edit Schedule';
+  document.getElementById('schedModal').classList.add('show');
+}
+
+async function saveSchedule() {
+  const title = document.getElementById('sm-title').value.trim();
+  if (!title) { API.showToast('Title is required.', 'error'); return; }
+  const data = {
+    id:          document.getElementById('sm-id').value || undefined,
+    title,
+    facility_id: document.getElementById('sm-facility').value,
+    start_date:  document.getElementById('sm-start').value,
+    end_date:    document.getElementById('sm-end').value,
+    notes:       document.getElementById('sm-notes').value.trim()
+  };
+  const action = data.id ? 'update_driver_schedule' : 'create_driver_schedule';
+  const res = await API.post(action, data);
+  if (res?.success) {
+    API.showToast('Schedule saved.', 'success');
+    closeModal('schedModal');
+    const scheds = await API.get('get_driver_schedules');
+    allSchedules = scheds?.schedules || [];
+    renderSchedCards();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+async function deleteSchedule(id) {
+  if (!confirm('Delete this schedule and all its shifts?')) return;
+  const res = await API.post('delete_driver_schedule', { id });
+  if (res?.success) {
+    API.showToast('Schedule deleted.', 'success');
+    if (currentSchedId === id) showListView();
+    const scheds = await API.get('get_driver_schedules');
+    allSchedules = scheds?.schedules || [];
+    renderSchedCards();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+// ---- Grid ----
+async function openGridView(schedId) {
+  currentSchedId = schedId;
+  const sched = allSchedules.find(s => s.id === schedId);
+  document.getElementById('gridSchedTitle').textContent = sched?.title || '';
+  document.getElementById('viewList').style.display = 'none';
+  document.getElementById('viewGrid').style.display = '';
+
+  const startStr = sched?.start_date;
+  const base = startStr ? new Date(startStr) : new Date();
+  base.setHours(0,0,0,0);
+  const dow = base.getDay();
+  weekStart = new Date(base);
+  weekStart.setDate(base.getDate() - dow);
+
+  await loadGridData();
+}
+
+function showListView() {
+  document.getElementById('viewList').style.display = '';
+  document.getElementById('viewGrid').style.display = 'none';
+  currentSchedId = null;
+}
+
+async function loadGridData() {
+  const res = await API.get('get_driver_shifts', `schedule_id=${currentSchedId}`);
+  currentShifts    = res?.shifts     || [];
+  currentDriverIds = res?.driver_ids || [];
+  renderGrid();
+}
+
+function getWeekDates() {
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    return d;
+  });
+}
+function fmtDate(d) { return d.toISOString().slice(0,10); }
+function fmtDay(d)  { return d.toLocaleDateString('en-AE', {weekday:'short', month:'short', day:'numeric'}); }
+
+function getShift(empId, dateStr) {
+  return currentShifts.find(s => s.employee_id === empId && s.shift_date === dateStr);
+}
+
+function renderGrid() {
+  const dates = getWeekDates();
+  const head  = document.getElementById('schedGridHead');
+  const body  = document.getElementById('schedGridBody');
+
+  document.getElementById('weekLabel').textContent = `${fmtDay(dates[0])} – ${fmtDay(dates[6])}`;
+
+  head.innerHTML = `<tr>
+    <th style="text-align:left">Driver</th>
+    <th style="text-align:left;min-width:100px">Phone</th>
+    ${dates.map(d => `<th style="min-width:90px">${fmtDay(d)}</th>`).join('')}
+    <th></th>
+  </tr>`;
+
+  if (!currentDriverIds.length) {
+    body.innerHTML = `<tr><td colspan="${9 + dates.length}" style="text-align:center;padding:32px;color:var(--text-light)">No drivers in this schedule. Click "+ Add Driver" to begin.</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = currentDriverIds.map(empId => {
+    const emp = allEmployees.find(e => e.id === empId) || { id: empId, name: empId, phone: '' };
+    const cells = dates.map(d => {
+      const dateStr = fmtDate(d);
+      const shift   = getShift(empId, dateStr);
+      const type    = shift?.shift_type || 'off';
+      const route   = shift?.pickup_location ? `${shift.pickup_location} → ${shift.drop_location || '?'}` : '';
+      return `<td class="shift-cell shift-${type}" onclick="openShiftModal('${empId}','${dateStr}')" title="${route || 'Click to edit'}">
+        ${SHIFT_LABELS[type]}
+        ${route ? `<span class="shift-has-route">${route}</span>` : ''}
+      </td>`;
+    }).join('');
+    return `<tr>
+      <td class="driver-name">${emp.name}</td>
+      <td class="driver-phone">${emp.phone ? `<a href="tel:${emp.phone}" style="color:var(--teal)">${emp.phone}</a>` : '—'}</td>
+      ${cells}
+      <td><button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;white-space:nowrap" onclick="removeDriver('${empId}')">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function prevWeek() { weekStart.setDate(weekStart.getDate() - 7); renderGrid(); }
+function nextWeek() { weekStart.setDate(weekStart.getDate() + 7); renderGrid(); }
+
+function openShiftModal(empId, dateStr) {
+  const shift = getShift(empId, dateStr);
+  const emp   = allEmployees.find(e => e.id === empId);
+  document.getElementById('shiftModalTitle').textContent = `${emp?.name || empId} — ${dateStr}`;
+  document.getElementById('sh-emp').value     = empId;
+  document.getElementById('sh-date').value    = dateStr;
+  document.getElementById('sh-type').value    = shift?.shift_type || 'off';
+  document.getElementById('sh-start').value   = shift?.start_time || '';
+  document.getElementById('sh-end').value     = shift?.end_time   || '';
+  document.getElementById('sh-pickup').value  = shift?.pickup_location || '';
+  document.getElementById('sh-drop').value    = shift?.drop_location   || '';
+  document.getElementById('sh-vehicle').value = shift?.vehicle         || '';
+  document.getElementById('sh-notes').value   = shift?.notes           || '';
+  document.getElementById('shiftModal').classList.add('show');
+}
+
+async function saveShift() {
+  const empId   = document.getElementById('sh-emp').value;
+  const dateStr = document.getElementById('sh-date').value;
+  const res = await API.post('set_driver_shift', {
+    schedule_id:     currentSchedId,
+    employee_id:     empId,
+    shift_date:      dateStr,
+    shift_type:      document.getElementById('sh-type').value,
+    start_time:      document.getElementById('sh-start').value,
+    end_time:        document.getElementById('sh-end').value,
+    pickup_location: document.getElementById('sh-pickup').value.trim(),
+    drop_location:   document.getElementById('sh-drop').value.trim(),
+    vehicle:         document.getElementById('sh-vehicle').value.trim(),
+    notes:           document.getElementById('sh-notes').value.trim()
+  });
+  if (res?.success) {
+    API.showToast('Shift saved.', 'success');
+    closeModal('shiftModal');
+    await loadGridData();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+function openAddDriverModal() {
+  const inSched = new Set(currentDriverIds);
+  const available = allEmployees.filter(e => !inSched.has(e.id));
+  document.getElementById('driver-select').innerHTML =
+    '<option value="">Select driver…</option>' +
+    available.map(e => `<option value="${e.id}">${e.name}${e.phone ? ' — ' + e.phone : ''}</option>`).join('');
+  document.getElementById('addDriverModal').classList.add('show');
+}
+
+async function addDriver() {
+  const empId = document.getElementById('driver-select').value;
+  if (!empId) { API.showToast('Select a driver.', 'error'); return; }
+  const res = await API.post('add_schedule_driver', { schedule_id: currentSchedId, employee_id: empId });
+  if (res?.success) {
+    API.showToast('Driver added.', 'success');
+    closeModal('addDriverModal');
+    await loadGridData();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+async function removeDriver(empId) {
+  const emp = allEmployees.find(e => e.id === empId);
+  if (!confirm(`Remove ${emp?.name || empId} from this schedule?`)) return;
+  const res = await API.post('remove_schedule_driver', { schedule_id: currentSchedId, employee_id: empId });
+  if (res?.success) {
+    API.showToast('Removed.', 'success');
+    await loadGridData();
+  } else {
+    API.showToast(res?.error || 'Failed.', 'error');
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function doLogout() { API.post('logout').then(() => { location.href='index.html'; }); }
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+init();
+</script>
+</body>
+</html>

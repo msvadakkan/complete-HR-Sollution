@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+.status-badge { display:inline-block; padding:2px 10px; border-radius:99px; font-size:11.5px; font-weight:600; }
+.status-present  { background:#d1fae5; color:#065f46; }
+.status-absent   { background:#fee2e2; color:#991b1b; }
+.status-late     { background:#fef3c7; color:#92400e; }
+.status-half_day { background:#e0e7ff; color:#3730a3; }
+.status-leave    { background:#f3e8ff; color:#6b21a8; }
+.bulk-employee-row { display:grid; grid-template-columns:1fr 110px 90px 90px; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.bulk-employee-row:last-child { border-bottom:none; }
+.bulk-header { font-weight:600; color:var(--text-light); font-size:11.5px; }
+.bulk-list { max-height:380px; overflow-y:auto; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">Leave Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+      <div class="nav-section">Scheduling</div>
+      <a href="admin-attendance.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        Attendance
+      </a>
+      <a href="admin-nurse-rota.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Nurse Rota
+      </a>
+      <a href="admin-driver-schedule.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Driver Schedule
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Attendance</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="openBulkModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Bulk Mark
+        </button>
+        <button class="btn btn-ghost" onclick="exportExcel()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Export Excel
+        </button>
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Add Record
+        </button>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-grid" id="statsGrid" style="grid-template-columns:repeat(5,1fr)"></div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <input type="text" id="searchInp" placeholder="Search employee…" oninput="renderTable()">
+        <input type="date" id="dateFrom" onchange="renderTable()" title="From date">
+        <input type="date" id="dateTo" onchange="renderTable()" title="To date">
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option value="present">Present</option>
+          <option value="absent">Absent</option>
+          <option value="late">Late</option>
+          <option value="half_day">Half Day</option>
+          <option value="leave">On Leave</option>
+        </select>
+        <select id="facilityFilter" onchange="renderTable()">
+          <option value="">All Facilities</option>
+        </select>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="margin-bottom:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Facility</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Check In</th>
+                <th>Check Out</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" style="display:none;text-align:center;padding:48px 20px;color:var(--text-light)">No attendance records found.</div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="recordModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Attendance Record</div>
+      <button class="modal-close" onclick="closeModal('recordModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="m-id">
+      <div class="field-group">
+        <label>Employee <span style="color:var(--red)">*</span></label>
+        <select id="m-employee">
+          <option value="">Select employee…</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Date <span style="color:var(--red)">*</span></label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="field-group">
+        <label>Status <span style="color:var(--red)">*</span></label>
+        <select id="m-status">
+          <option value="present">Present</option>
+          <option value="absent">Absent</option>
+          <option value="late">Late</option>
+          <option value="half_day">Half Day</option>
+          <option value="leave">On Leave</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label>Check In</label>
+          <input type="time" id="m-checkin">
+        </div>
+        <div class="field-group">
+          <label>Check Out</label>
+          <input type="time" id="m-checkout">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Notes</label>
+        <textarea id="m-notes" rows="2" placeholder="Optional notes…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('recordModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecord()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Mark Modal -->
+<div class="modal-overlay" id="bulkModal">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <div class="modal-title">Bulk Mark Attendance</div>
+      <button class="modal-close" onclick="closeModal('bulkModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap">
+        <div class="field-group" style="margin-bottom:0;flex:1;min-width:160px">
+          <label>Date <span style="color:var(--red)">*</span></label>
+          <input type="date" id="bulk-date">
+        </div>
+        <div class="field-group" style="margin-bottom:0;flex:1;min-width:160px">
+          <label>Facility Filter</label>
+          <select id="bulk-facility" onchange="loadBulkEmployees()">
+            <option value="">All Facilities</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="setAllStatus('present')">All Present</button>
+        <button class="btn btn-ghost btn-sm" onclick="setAllStatus('absent')">All Absent</button>
+      </div>
+      <div class="bulk-employee-row bulk-header" style="padding-bottom:6px">
+        <span>Employee</span>
+        <span>Status</span>
+        <span>Check In</span>
+        <span>Check Out</span>
+      </div>
+      <div class="bulk-list" id="bulkList">
+        <div style="text-align:center;padding:24px;color:var(--text-light)">Loading employees…</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('bulkModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBulk()">Save All</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+/* global XLSX */
+let allRecords = [], allEmployees = [], allFacilities = [];
+
+async function init() {
+  const who = await API.checkAuth();
+  if (!who || who.role !== 'admin') { location.href = 'index.html'; return; }
+  document.getElementById('sidebarUser').textContent = who.name || 'Admin';
+
+  const [recs, emps, facs, stats] = await Promise.all([
+    API.get('get_attendance'),
+    API.get('get_employees'),
+    API.get('get_facilities'),
+    API.get('get_attendance_stats')
+  ]);
+
+  allRecords   = recs?.records   || [];
+  allEmployees = (emps?.employees || []).filter(e => e.status === 'active');
+  allFacilities = facs?.facilities || [];
+
+  populateFacilityFilters();
+  populateEmployeeSelects();
+  renderStats(stats);
+  renderTable();
+
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('appWrap').style.display = '';
+}
+
+function populateFacilityFilters() {
+  const opts = allFacilities.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  document.getElementById('facilityFilter').innerHTML = '<option value="">All Facilities</option>' + opts;
+  document.getElementById('bulk-facility').innerHTML  = '<option value="">All Facilities</option>' + opts;
+}
+
+function populateEmployeeSelects() {
+  const opts = allEmployees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+  document.getElementById('m-employee').innerHTML = '<option value="">Select employee…</option>' + opts;
+}
+
+function renderStats(stats) {
+  const today = new Date().toISOString().slice(0,10);
+  const s = stats || {};
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = `
+    <div class="stat-card"><div class="stat-value">${s.today_present ?? 0}</div><div class="stat-label">Present Today</div></div>
+    <div class="stat-card"><div class="stat-value">${s.today_absent ?? 0}</div><div class="stat-label">Absent Today</div></div>
+    <div class="stat-card"><div class="stat-value">${s.today_late ?? 0}</div><div class="stat-label">Late Today</div></div>
+    <div class="stat-card"><div class="stat-value">${s.month_records ?? 0}</div><div class="stat-label">This Month Records</div></div>
+    <div class="stat-card"><div class="stat-value">${s.total_records ?? 0}</div><div class="stat-label">Total Records</div></div>
+  `;
+  document.getElementById('summaryText').textContent = `${s.today_present ?? 0} present · ${s.today_absent ?? 0} absent today`;
+}
+
+function getEmployeeName(id) {
+  const e = allEmployees.find(x => x.id === id);
+  return e ? e.name : id;
+}
+function getFacilityName(id) {
+  const f = allFacilities.find(x => x.id === id);
+  return f ? f.name : (id || '—');
+}
+function getEmployeeFacility(id) {
+  const e = allEmployees.find(x => x.id === id);
+  return e ? e.facility_id : '';
+}
+
+function statusBadge(s) {
+  const labels = { present:'Present', absent:'Absent', late:'Late', half_day:'Half Day', leave:'On Leave' };
+  return `<span class="status-badge status-${s}">${labels[s] || s}</span>`;
+}
+
+function renderTable() {
+  const search  = document.getElementById('searchInp').value.toLowerCase();
+  const from    = document.getElementById('dateFrom').value;
+  const to      = document.getElementById('dateTo').value;
+  const status  = document.getElementById('statusFilter').value;
+  const facility= document.getElementById('facilityFilter').value;
+
+  let rows = allRecords.filter(r => {
+    const name = getEmployeeName(r.employee_id).toLowerCase();
+    const facId = getEmployeeFacility(r.employee_id);
+    if (search && !name.includes(search)) return false;
+    if (from && r.date < from) return false;
+    if (to   && r.date > to)   return false;
+    if (status   && r.status !== status)    return false;
+    if (facility && facId !== facility)     return false;
+    return true;
+  });
+
+  rows.sort((a,b) => b.date.localeCompare(a.date));
+
+  const tbody = document.getElementById('tableBody');
+  if (!rows.length) {
+    tbody.innerHTML = '';
+    document.getElementById('emptyState').style.display = '';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${getEmployeeName(r.employee_id)}</td>
+      <td>${getFacilityName(getEmployeeFacility(r.employee_id))}</td>
+      <td>${r.date}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td>${r.check_in || '—'}</td>
+      <td>${r.check_out || '—'}</td>
+      <td style="max-width:160px;white-space:normal;font-size:12px">${r.notes || '—'}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="openEditModal('${r.id}')">Edit</button>
+          <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none" onclick="deleteRecord('${r.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function clearFilters() {
+  document.getElementById('searchInp').value = '';
+  document.getElementById('dateFrom').value  = '';
+  document.getElementById('dateTo').value    = '';
+  document.getElementById('statusFilter').value  = '';
+  document.getElementById('facilityFilter').value = '';
+  renderTable();
+}
+
+function openAddModal() {
+  document.getElementById('m-id').value       = '';
+  document.getElementById('m-employee').value = '';
+  document.getElementById('m-date').value     = new Date().toISOString().slice(0,10);
+  document.getElementById('m-status').value   = 'present';
+  document.getElementById('m-checkin').value  = '';
+  document.getElementById('m-checkout').value = '';
+  document.getElementById('m-notes').value    = '';
+  document.getElementById('modalTitle').textContent = 'Add Attendance Record';
+  document.getElementById('recordModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const r = allRecords.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('m-id').value       = r.id;
+  document.getElementById('m-employee').value = r.employee_id;
+  document.getElementById('m-date').value     = r.date;
+  document.getElementById('m-status').value   = r.status;
+  document.getElementById('m-checkin').value  = r.check_in  || '';
+  document.getElementById('m-checkout').value = r.check_out || '';
+  document.getElementById('m-notes').value    = r.notes     || '';
+  document.getElementById('modalTitle').textContent = 'Edit Attendance Record';
+  document.getElementById('recordModal').classList.add('show');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+async function saveRecord() {
+  const empId = document.getElementById('m-employee').value;
+  const date  = document.getElementById('m-date').value;
+  if (!empId) { API.showToast('Select an employee.', 'error'); return; }
+  if (!date)  { API.showToast('Select a date.', 'error'); return; }
+
+  const data = {
+    id:          document.getElementById('m-id').value || undefined,
+    employee_id: empId,
+    date,
+    status:      document.getElementById('m-status').value,
+    check_in:    document.getElementById('m-checkin').value,
+    check_out:   document.getElementById('m-checkout').value,
+    notes:       document.getElementById('m-notes').value.trim()
+  };
+
+  const res = await API.post('mark_attendance', data);
+  if (res?.success) {
+    API.showToast('Record saved.', 'success');
+    closeModal('recordModal');
+    await refreshData();
+  } else {
+    API.showToast(res?.error || 'Failed to save.', 'error');
+  }
+}
+
+async function deleteRecord(id) {
+  if (!confirm('Delete this attendance record?')) return;
+  const res = await API.post('delete_attendance', { id });
+  if (res?.success) {
+    API.showToast('Deleted.', 'success');
+    await refreshData();
+  } else {
+    API.showToast(res?.error || 'Failed to delete.', 'error');
+  }
+}
+
+// Bulk mark
+function openBulkModal() {
+  document.getElementById('bulk-date').value     = new Date().toISOString().slice(0,10);
+  document.getElementById('bulk-facility').value = '';
+  loadBulkEmployees();
+  document.getElementById('bulkModal').classList.add('show');
+}
+
+function loadBulkEmployees() {
+  const facilityId = document.getElementById('bulk-facility').value;
+  const emps = facilityId
+    ? allEmployees.filter(e => e.facility_id === facilityId)
+    : allEmployees;
+
+  if (!emps.length) {
+    document.getElementById('bulkList').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light)">No active employees found.</div>';
+    return;
+  }
+
+  document.getElementById('bulkList').innerHTML = emps.map(e => `
+    <div class="bulk-employee-row" data-emp="${e.id}">
+      <span style="font-weight:500">${e.name}</span>
+      <select class="bulk-status">
+        <option value="present">Present</option>
+        <option value="absent">Absent</option>
+        <option value="late">Late</option>
+        <option value="half_day">Half Day</option>
+        <option value="leave">On Leave</option>
+      </select>
+      <input type="time" class="bulk-checkin">
+      <input type="time" class="bulk-checkout">
+    </div>
+  `).join('');
+}
+
+function setAllStatus(status) {
+  document.querySelectorAll('#bulkList .bulk-status').forEach(s => s.value = status);
+}
+
+async function saveBulk() {
+  const date = document.getElementById('bulk-date').value;
+  if (!date) { API.showToast('Select a date.', 'error'); return; }
+
+  const rows = Array.from(document.querySelectorAll('#bulkList .bulk-employee-row')).map(row => ({
+    employee_id: row.dataset.emp,
+    date,
+    status:    row.querySelector('.bulk-status').value,
+    check_in:  row.querySelector('.bulk-checkin').value,
+    check_out: row.querySelector('.bulk-checkout').value,
+    notes: ''
+  }));
+
+  if (!rows.length) { API.showToast('No employees to mark.', 'error'); return; }
+
+  const res = await API.post('bulk_mark_attendance', { records: rows });
+  if (res?.success) {
+    API.showToast(`Marked ${rows.length} employees.`, 'success');
+    closeModal('bulkModal');
+    await refreshData();
+  } else {
+    API.showToast(res?.error || 'Failed to save.', 'error');
+  }
+}
+
+async function refreshData() {
+  const [recs, stats] = await Promise.all([
+    API.get('get_attendance'),
+    API.get('get_attendance_stats')
+  ]);
+  allRecords = recs?.records || [];
+  renderStats(stats);
+  renderTable();
+}
+
+function exportExcel() {
+  if (!allRecords.length) { API.showToast('No records to export.', 'error'); return; }
+  const rows = allRecords.map(r => ({
+    'Employee':   getEmployeeName(r.employee_id),
+    'Facility':   getFacilityName(getEmployeeFacility(r.employee_id)),
+    'Date':       r.date,
+    'Status':     r.status,
+    'Check In':   r.check_in  || '',
+    'Check Out':  r.check_out || '',
+    'Notes':      r.notes     || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+  XLSX.writeFile(wb, 'attendance.xlsx');
+}
+
+function doLogout() { API.post('logout').then(() => { location.href='index.html'; }); }
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+init();
+</script>
+</body>
+</html>
