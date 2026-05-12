@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documents — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+.doc-icon { width:38px; height:38px; border-radius:9px; background:var(--teal-xlight); color:var(--teal); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.doc-icon svg { width:18px; height:18px; }
+.upload-area { border:2px dashed var(--border); border-radius:var(--radius-sm); padding:28px; text-align:center; cursor:pointer; transition:border-color .15s,background .15s; }
+.upload-area:hover,.upload-area.drag { border-color:var(--teal); background:var(--teal-xlight); }
+.upload-area input { display:none; }
+.file-badge { display:inline-flex; align-items:center; gap:6px; background:var(--off-white); border:1px solid var(--border); border-radius:99px; padding:4px 12px; font-size:12.5px; color:var(--text-mid); }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">HR Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Company Documents</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Add Document
+      </button>
+    </div>
+
+    <div class="page-body">
+
+      <div class="stats-grid" id="statsGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+
+      <div class="filters-bar">
+        <input type="text" id="searchInp" placeholder="Search title or description…" oninput="renderTable()">
+        <select id="catFilter" onchange="renderTable()">
+          <option value="">All Categories</option>
+          <option value="General">General</option>
+          <option value="Policy">Policy</option>
+          <option value="Contract">Contract</option>
+          <option value="Template">Template</option>
+          <option value="Announcement">Announcement</option>
+          <option value="HR">HR</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="visFilter" onchange="renderTable()">
+          <option value="">All Visibility</option>
+          <option value="1">Public</option>
+          <option value="0">Admin Only</option>
+        </select>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="clearFilters()">Clear Filters</button>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Category</th>
+                <th>Visibility</th>
+                <th>File</th>
+                <th>Uploaded</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="docsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    <footer style="text-align:center;padding:18px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:8px">
+      Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+    </footer>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="docModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Document</h3>
+      <button class="btn-close" onclick="closeModal('docModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group" id="fg-title">
+        <label>Title <span class="req">✦</span></label>
+        <input type="text" id="fTitle" placeholder="e.g. Employee Handbook 2024">
+        <div class="error-msg">Please enter a title.</div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Category</label>
+          <select id="fCategory">
+            <option value="General">General</option>
+            <option value="Policy">Policy</option>
+            <option value="Contract">Contract</option>
+            <option value="Template">Template</option>
+            <option value="Announcement">Announcement</option>
+            <option value="HR">HR</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Visibility</label>
+          <select id="fPublic">
+            <option value="1">Public (all employees)</option>
+            <option value="0">Admin Only</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Description</label>
+        <textarea id="fDesc" rows="2" placeholder="Brief description of this document…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('docModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSave" onclick="saveDoc()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload File Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <h3>Upload File</h3>
+      <button class="btn-close" onclick="closeModal('uploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--text-mid);margin-bottom:16px">Document: <strong id="uploadDocTitle">—</strong></div>
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" onchange="handleFileSelect(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:36px;height:36px;margin:0 auto 10px;display:block;color:var(--text-light)"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <div style="font-size:13.5px;font-weight:600;color:var(--text-mid)">Click to browse or drag & drop</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px">PDF, Word, Excel, PowerPoint, Image, TXT — max 20 MB</div>
+      </div>
+      <div id="selectedFile" style="display:none;margin-top:12px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('uploadModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnUpload" onclick="doUpload()" disabled>Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding-top:32px">
+      <div class="confirm-icon danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 style="margin-bottom:8px;font-size:17px">Delete Document?</h3>
+      <p id="confirmText" style="color:var(--text-light);font-size:13.5px;margin-bottom:24px;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="doDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allDocs    = [];
+let editingId  = null;
+let deleteId   = null;
+let uploadDocId = null;
+let selectedUploadFile = null;
+
+const CAT_COLORS = {
+  Policy: 'background:var(--teal-xlight);color:var(--teal)',
+  Contract: 'background:#eff6ff;color:#1e40af',
+  Template: 'background:var(--yellow-light);color:#78350f',
+  Announcement: 'background:#fce7f3;color:#be185d',
+  HR: 'background:var(--green-light);color:var(--green)',
+  General: 'background:var(--off-white);color:var(--text-mid)',
+  Other: 'background:#f3f4f6;color:#6b7280',
+};
+
+function catBadge(cat) {
+  const style = CAT_COLORS[cat] || CAT_COLORS.Other;
+  return `<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;${style}">${cat}</span>`;
+}
+
+function fmtSize(bytes) {
+  if (!bytes) return '';
+  const kb = bytes / 1024;
+  return kb < 1024 ? kb.toFixed(1) + ' KB' : (kb / 1024).toFixed(1) + ' MB';
+}
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session || session.role !== 'admin') { location.href = 'index.html'; return; }
+    document.getElementById('sidebarUser').textContent = session.name || 'Admin';
+
+    const res = await API.getCompanyDocs();
+    allDocs = res.data;
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderStats();
+    renderTable();
+  } catch(e) { console.error(e); location.href = 'index.html'; }
+})();
+
+function renderStats() {
+  const pub  = allDocs.filter(d => +d.is_public === 1).length;
+  const priv = allDocs.filter(d => +d.is_public === 0).length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div><div class="stat-label">Total Documents</div><div class="stat-value">${allDocs.length}</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></div><div><div class="stat-label">Public</div><div class="stat-value">${pub}</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div><div><div class="stat-label">Admin Only</div><div class="stat-value">${priv}</div></div></div>`;
+}
+
+function getFiltered() {
+  const q   = document.getElementById('searchInp').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const vis = document.getElementById('visFilter').value;
+  return allDocs.filter(d =>
+    (!q   || d.title.toLowerCase().includes(q) || (d.description || '').toLowerCase().includes(q)) &&
+    (!cat || d.category === cat) &&
+    (vis === '' || String(d.is_public) === vis)
+  );
+}
+
+function renderTable() {
+  const rows = getFiltered();
+  document.getElementById('summaryText').textContent = rows.length + ' document' + (rows.length !== 1 ? 's' : '');
+  const tbody = document.getElementById('docsBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No documents match the selected filters.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(d => {
+    const visBadge = +d.is_public
+      ? '<span class="badge badge-approved"><span class="badge-dot"></span>Public</span>'
+      : '<span class="badge badge-declined"><span class="badge-dot"></span>Admin Only</span>';
+    const fileCell = d.file_name
+      ? `<div class="file-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>${d.file_name.length > 22 ? d.file_name.slice(0, 22) + '…' : d.file_name}<span style="color:var(--text-light)">${fmtSize(d.file_size) ? ' · ' + fmtSize(d.file_size) : ''}</span></div>`
+      : '<span style="font-size:12px;color:var(--text-light)">No file</span>';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:flex-start;gap:10px">
+          <div class="doc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <div><div style="font-weight:600">${d.title}</div>${d.description ? `<div style="font-size:12px;color:var(--text-light);margin-top:1px">${d.description.slice(0,60)}${d.description.length > 60 ? '…' : ''}</div>` : ''}</div>
+        </div>
+      </td>
+      <td>${catBadge(d.category)}</td>
+      <td>${visBadge}</td>
+      <td>${fileCell}</td>
+      <td style="font-size:12.5px;color:var(--text-light)">${API.fmtDate(d.uploaded_at)}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          ${d.file_name ? `<a class="btn btn-success btn-sm" href="api/index.php?action=serve_company_doc&doc_id=${d.id}" target="_blank">Download</a>` : ''}
+          <button class="btn btn-secondary btn-sm" onclick="openUploadModal('${d.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            ${d.file_name ? 'Replace' : 'Upload'}
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="openEditModal('${d.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${d.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['searchInp','catFilter','visFilter'].forEach(id => document.getElementById(id).value = '');
+  renderTable();
+}
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add Document';
+  document.getElementById('fTitle').value    = '';
+  document.getElementById('fCategory').value = 'General';
+  document.getElementById('fPublic').value   = '1';
+  document.getElementById('fDesc').value     = '';
+  document.getElementById('fg-title').classList.remove('has-error');
+  document.getElementById('docModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const d = allDocs.find(x => x.id === id);
+  if (!d) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Document';
+  document.getElementById('fTitle').value    = d.title;
+  document.getElementById('fCategory').value = d.category;
+  document.getElementById('fPublic').value   = String(d.is_public);
+  document.getElementById('fDesc').value     = d.description || '';
+  document.getElementById('fg-title').classList.remove('has-error');
+  document.getElementById('docModal').classList.add('show');
+}
+
+async function saveDoc() {
+  const title       = document.getElementById('fTitle').value.trim();
+  const category    = document.getElementById('fCategory').value;
+  const is_public   = parseInt(document.getElementById('fPublic').value);
+  const description = document.getElementById('fDesc').value.trim();
+
+  if (!title) { document.getElementById('fg-title').classList.add('has-error'); return; }
+  document.getElementById('fg-title').classList.remove('has-error');
+
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  const data = { title, category, is_public, description };
+  try {
+    if (editingId) {
+      await API.updateCompanyDoc(editingId, data);
+      const idx = allDocs.findIndex(d => d.id === editingId);
+      if (idx >= 0) Object.assign(allDocs[idx], data);
+      API.showToast('Document updated.', 'success');
+    } else {
+      const res = await API.addCompanyDoc(data);
+      allDocs.unshift({ id: res.id, ...data, file_path: '', file_name: '', file_size: 0, uploaded_at: new Date().toISOString() });
+      API.showToast('Document added.', 'success');
+    }
+    closeModal('docModal');
+    renderStats();
+    renderTable();
+  } catch(e) {
+    API.showToast(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function openUploadModal(id) {
+  const d = allDocs.find(x => x.id === id);
+  if (!d) return;
+  uploadDocId = id;
+  selectedUploadFile = null;
+  document.getElementById('uploadDocTitle').textContent = d.title;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('selectedFile').style.display = 'none';
+  document.getElementById('btnUpload').disabled = true;
+  document.getElementById('uploadModal').classList.add('show');
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  selectedUploadFile = file;
+  showSelectedFile(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  selectedUploadFile = file;
+  showSelectedFile(file);
+}
+
+function showSelectedFile(file) {
+  const el = document.getElementById('selectedFile');
+  el.style.display = '';
+  el.innerHTML = `<div class="file-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>${file.name} <span style="color:var(--text-light)">(${(file.size/1024).toFixed(1)} KB)</span></div>`;
+  document.getElementById('btnUpload').disabled = false;
+}
+
+async function doUpload() {
+  if (!uploadDocId || !selectedUploadFile) return;
+  const btn = document.getElementById('btnUpload');
+  btn.disabled = true;
+  btn.textContent = 'Uploading…';
+  try {
+    const res = await API.uploadCompanyDoc(uploadDocId, selectedUploadFile);
+    const idx = allDocs.findIndex(d => d.id === uploadDocId);
+    if (idx >= 0) {
+      allDocs[idx].file_path = res.file_path;
+      allDocs[idx].file_name = res.file_name;
+      allDocs[idx].file_size = selectedUploadFile.size;
+    }
+    closeModal('uploadModal');
+    renderStats();
+    renderTable();
+    API.showToast('File uploaded.', 'success');
+  } catch(e) {
+    API.showToast(e.message);
+    btn.disabled = false;
+    btn.textContent = 'Upload';
+  }
+}
+
+function confirmDelete(id) {
+  deleteId = id;
+  const d = allDocs.find(x => x.id === id);
+  document.getElementById('confirmText').textContent =
+    `Delete "${d ? d.title : 'this document'}"? The file will also be permanently removed.`;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+async function doDelete() {
+  if (!deleteId) return;
+  const id = deleteId;
+  closeModal('confirmModal');
+  try {
+    await API.deleteCompanyDoc(id);
+    allDocs = allDocs.filter(d => d.id !== id);
+    deleteId = null;
+    renderStats();
+    renderTable();
+    API.showToast('Document deleted.', 'success');
+  } catch(e) { API.showToast(e.message); }
+}
+
+function closeModal(id)   { document.getElementById(id).classList.remove('show'); }
+async function doLogout() { await API.logout(); location.href = 'index.html'; }
+function openSidebar()    { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar()   { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Portal — Initial Setup</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; background:linear-gradient(135deg,#e6f4f4 0%,#f7f9f9 60%,#fdf8ee 100%); }
+.setup-wrap { width:100%; max-width:480px; animation:fadeUp .5s ease; }
+.setup-card { background:var(--white); border-radius:20px; box-shadow:var(--shadow-lg); overflow:hidden; }
+.setup-hero  { background:linear-gradient(135deg,var(--teal-dark) 0%,var(--teal-light) 100%); padding:34px 32px 26px; text-align:center; }
+.setup-hero-badge { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.18); color:#fff; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:99px; margin-bottom:14px; }
+.setup-hero h1 { font-family:'Playfair Display',serif; font-size:26px; color:#fff; margin-bottom:6px; }
+.setup-hero p  { color:rgba(255,255,255,.72); font-size:13.5px; }
+.setup-body  { padding:30px 32px 36px; }
+.setup-intro { background:var(--teal-xlight); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:24px; }
+.setup-intro p { font-size:13.5px; color:var(--text-mid); line-height:1.6; margin:0; }
+.setup-intro p + p { margin-top:8px; }
+.sfield { margin-bottom:18px; }
+.sfield label { display:block; font-size:11.5px; font-weight:700; color:var(--text-mid); text-transform:uppercase; letter-spacing:.8px; margin-bottom:7px; }
+.sfield input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text-dark); background:var(--off-white); outline:none; transition:border-color .2s,box-shadow .2s; }
+.sfield input:focus { border-color:var(--teal); background:#fff; box-shadow:0 0 0 3px rgba(14,107,107,.10); }
+.sfield.has-err input { border-color:var(--red); }
+.serr { font-size:11.5px; color:var(--red); margin-top:5px; display:none; }
+.sfield.has-err .serr { display:block; }
+.pw-hint { font-size:11.5px; color:var(--text-light); margin-top:5px; }
+.strength-bar { height:4px; border-radius:99px; background:var(--border); margin-top:8px; overflow:hidden; }
+.strength-fill { height:100%; border-radius:99px; width:0; transition:width .3s,background .3s; }
+.strength-label { font-size:11px; color:var(--text-light); margin-top:4px; }
+.btn-setup { width:100%; padding:14px; background:linear-gradient(135deg,var(--teal) 0%,var(--teal-light) 100%); color:#fff; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600; border:none; border-radius:99px; cursor:pointer; box-shadow:0 5px 20px rgba(14,107,107,.28); transition:transform .2s,box-shadow .2s; margin-top:6px; }
+.btn-setup:hover { transform:translateY(-2px); box-shadow:0 8px 26px rgba(14,107,107,.36); }
+.btn-setup:disabled { opacity:.6; transform:none; cursor:not-allowed; }
+.success-banner { display:none; background:#d1fae5; border:1px solid #6ee7b7; border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:20px; }
+.success-banner p { font-size:13.5px; color:#065f46; margin:0; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="setup-wrap">
+  <div class="setup-card">
+    <div class="setup-hero">
+      <div class="setup-hero-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        First-Run Setup
+      </div>
+      <h1>Welcome to HR Portal</h1>
+      <p>Set your admin credentials to get started</p>
+    </div>
+
+    <div class="setup-body">
+      <div class="setup-intro">
+        <p>This is your first time running HR Portal. Create a secure admin password below.</p>
+        <p>This password will be used to access the admin dashboard. You can change it later from <strong>Admin Settings</strong>.</p>
+      </div>
+
+      <div class="success-banner" id="successBanner">
+        <p>&#10003; Setup complete! Redirecting to login…</p>
+      </div>
+
+      <div class="sfield" id="f-pw">
+        <label>Admin Password</label>
+        <input type="password" id="pw" placeholder="Create a strong password" autocomplete="new-password" oninput="checkStrength()">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel"></div>
+        <div class="serr">Password must be at least 6 characters.</div>
+      </div>
+
+      <div class="sfield" id="f-pw2">
+        <label>Confirm Password</label>
+        <input type="password" id="pw2" placeholder="Re-enter your password" autocomplete="new-password">
+        <div class="serr">Passwords do not match.</div>
+      </div>
+
+      <button class="btn-setup" id="btnSetup" onclick="doSetup()">Create Admin Account</button>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text-light)">HR Portal &bull; PHP + SQLite &bull; Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a></div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+// Redirect away if already set up
+(async () => {
+  try {
+    const { needs_setup } = await fetch('api/index.php?action=needs_setup').then(r => r.json());
+    if (!needs_setup) location.href = 'index.html';
+  } catch {}
+})();
+
+function checkStrength() {
+  const pw = document.getElementById('pw').value;
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  let score = 0;
+  if (pw.length >= 6)  score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    { w:'0%',   bg:'var(--border)',   txt:'' },
+    { w:'25%',  bg:'var(--red)',      txt:'Weak' },
+    { w:'50%',  bg:'#f59e0b',         txt:'Fair' },
+    { w:'75%',  bg:'#3b82f6',         txt:'Good' },
+    { w:'100%', bg:'var(--teal)',      txt:'Strong' },
+  ];
+  const lvl = levels[Math.min(score, 4)];
+  fill.style.width = lvl.w;
+  fill.style.background = lvl.bg;
+  label.textContent = lvl.txt;
+  label.style.color = lvl.bg;
+}
+
+function setErr(fId, msg) {
+  const el = document.getElementById('f-' + fId);
+  el.classList.toggle('has-err', !!msg);
+  if (msg) el.querySelector('.serr').textContent = msg;
+}
+function clr(fId) { setErr(fId, ''); }
+
+async function doSetup() {
+  const pw  = document.getElementById('pw').value;
+  const pw2 = document.getElementById('pw2').value;
+  let valid = true;
+  if (pw.length < 6) { setErr('pw','Password must be at least 6 characters.'); valid=false; } else clr('pw');
+  if (pw !== pw2)    { setErr('pw2','Passwords do not match.'); valid=false; } else clr('pw2');
+  if (!valid) return;
+
+  const btn = document.getElementById('btnSetup');
+  btn.disabled = true; btn.textContent = 'Setting up…';
+  try {
+    const res = await fetch('api/index.php?action=initial_setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw }),
+    }).then(r => r.json());
+
+    if (!res.ok) throw new Error(res.error || 'Setup failed.');
+
+    document.getElementById('successBanner').style.display = 'block';
+    document.getElementById('f-pw').style.display = 'none';
+    document.getElementById('f-pw2').style.display = 'none';
+    btn.style.display = 'none';
+    setTimeout(() => location.href = 'index.html', 2000);
+  } catch (e) {
+    setErr('pw', e.message);
+    btn.disabled = false; btn.textContent = 'Create Admin Account';
+  }
+}
+
+document.getElementById('pw2').addEventListener('keydown', e => { if(e.key==='Enter') doSetup(); });
+document.getElementById('pw').addEventListener('keydown',  e => { if(e.key==='Enter') doSetup(); });
+document.getElementById('pw').addEventListener('input',  () => clr('pw'));
+document.getElementById('pw2').addEventListener('input', () => clr('pw2'));
+</script>
+</body>
+</html>

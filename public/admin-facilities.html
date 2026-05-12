@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facilities — HR Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.fac-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+.fac-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; box-shadow:var(--shadow); transition:box-shadow .15s,transform .15s; }
+.fac-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-2px); }
+.fac-card-header { background:linear-gradient(135deg,var(--teal) 0%,var(--teal-light) 100%); padding:18px 20px 14px; }
+.fac-card-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:#fff; margin-bottom:3px; }
+.fac-card-license { font-size:12px; color:rgba(255,255,255,.7); }
+.fac-card-body { padding:16px 20px; }
+.fac-emp-count { font-size:22px; font-weight:700; color:var(--text-dark); }
+.fac-emp-label { font-size:11px; color:var(--text-light); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+.fac-emp-list { margin-top:12px; max-height:120px; overflow-y:auto; }
+.fac-emp-item { font-size:12.5px; color:var(--text-mid); padding:4px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.fac-emp-item:last-child { border-bottom:none; }
+.fac-emp-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.fac-emp-dot.active   { background:var(--green); }
+.fac-emp-dot.resigned { background:#9ca3af; }
+.fac-card-actions { display:flex; gap:8px; padding:12px 20px; border-top:1px solid var(--border); background:var(--off-white); }
+/* loading */
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">Leave Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+
+      <!-- Admin Navigation -->
+      <div id="adminNav" style="display:none">
+        <div class="nav-section">Main</div>
+        <a href="admin-dashboard.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="admin-leaves.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Leave Requests
+        </a>
+        <div class="nav-section">Management</div>
+        <a href="admin-employees.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Employees
+        </a>
+        <a href="admin-facilities.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+          Facilities
+        </a>
+        <a href="admin-payroll.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Payroll
+        </a>
+        <a href="admin-documents.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Documents
+        </a>
+        <a href="admin-onboarding.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          Onboarding
+        </a>
+        <a href="admin-offboarding.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Offboarding
+        </a>
+      </div>
+
+      <!-- Employee Navigation -->
+      <div id="empNav" style="display:none">
+        <div class="nav-section">My Portal</div>
+        <a href="employee-dashboard.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          My Dashboard
+        </a>
+        <a href="admin-facilities.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+          Facilities
+        </a>
+      </div>
+
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">User</div>
+      <div class="sidebar-user-role" id="sidebarRole">Loading…</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Facilities</div>
+          <div class="page-sub" id="facCount">Loading…</div>
+        </div>
+      </div>
+      <div id="adminBtns" style="display:none;gap:10px;align-items:center">
+        <button class="btn btn-ghost" id="btnImportFac" onclick="openImportModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Bulk Import
+        </button>
+        <button class="btn btn-primary" id="btnAddFac" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Add Facility
+        </button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="fac-grid" id="facGrid"></div>
+    </div>
+    <footer style="text-align:center;padding:18px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:8px">
+      Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+    </footer>
+  </main>
+</div>
+
+<!-- Add/Edit Facility Modal (admin only) -->
+<div class="modal-overlay" id="facModal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <h3 id="facModalTitle">Add Facility</h3>
+      <button class="btn-close" onclick="closeModal('facModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group" id="fg-fac-name">
+        <label>Facility Name <span class="req">✦</span></label>
+        <input type="text" id="m-fac-name" placeholder="e.g. Al Noor Medical Centre">
+        <div class="error-msg">Please enter the facility name.</div>
+      </div>
+      <div class="field-group" id="fg-fac-lic">
+        <label>License Number <span class="req">✦</span></label>
+        <input type="text" id="m-fac-lic" placeholder="e.g. LIC-2024-001">
+        <div class="error-msg">Please enter the license number.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('facModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveFac" onclick="saveFacility()">Save Facility</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal (admin only) -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding-top:32px">
+      <div class="confirm-icon danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 id="confirmTitle" style="margin-bottom:8px;font-size:17px">Delete Facility?</h3>
+      <p id="confirmText" style="color:var(--text-light);font-size:13.5px;margin-bottom:24px;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="btnConfirmDelete">Delete Facility</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Import Modal (admin only) -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>Bulk Import Facilities</h3>
+      <button class="btn-close" onclick="closeModal('importModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--teal-xlight);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Required Columns</div>
+        <div style="font-size:12.5px;color:var(--text-mid);line-height:1.8">
+          <strong>name</strong>, <strong>license</strong> — both required
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="downloadFacTemplate()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Download Template
+        </button>
+      </div>
+      <div id="facImportDropzone" style="border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s" onclick="document.getElementById('facImportFileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--teal)';this.style.background='var(--teal-xlight)'" ondragleave="this.style.borderColor='';this.style.background=''" ondrop="handleFacDrop(event)">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto 12px;color:var(--text-light)"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <div style="font-size:14px;font-weight:600;color:var(--text-mid)">Click to select or drag & drop Excel file</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px">.xlsx files only</div>
+      </div>
+      <input type="file" id="facImportFileInput" accept=".xlsx" style="display:none" onchange="handleFacFileSelect(this.files[0])">
+      <div id="facImportPreview" style="display:none;margin-top:20px"></div>
+      <div id="facImportResult"  style="display:none;margin-top:16px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnDoFacImport" style="display:none" onclick="doFacImport()">Import Facilities</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+/* global XLSX */
+let allFacilities = [];
+let allEmployees  = [];
+let editFacId     = null;
+let currentRole   = '';
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session) { location.href = 'index.html'; return; }
+    currentRole = session.role;
+
+    // Sidebar: show correct nav and role label
+    document.getElementById('sidebarUser').textContent = session.name || 'User';
+    document.getElementById('sidebarRole').textContent = session.role === 'admin' ? 'Administrator' : 'Employee';
+    document.getElementById('adminNav').style.display = session.role === 'admin' ? '' : 'none';
+    document.getElementById('empNav').style.display   = session.role === 'employee' ? '' : 'none';
+
+    // Show admin action buttons only for admins
+    if (session.role === 'admin') document.getElementById('adminBtns').style.display = 'flex';
+
+    // Load data: employees only accessible to admin
+    const promises = [API.getFacilities()];
+    if (session.role === 'admin') promises.push(API.getEmployees());
+    const results = await Promise.all(promises);
+    allFacilities = results[0].data;
+    allEmployees  = session.role === 'admin' ? results[1].data : [];
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderGrid();
+  } catch (e) {
+    console.error(e);
+    location.href = 'index.html';
+  }
+})();
+
+function renderGrid() {
+  document.getElementById('facCount').textContent = allFacilities.length + ' facilit' + (allFacilities.length!==1?'ies':'y');
+  const grid = document.getElementById('facGrid');
+  if (!allFacilities.length) {
+    grid.innerHTML = '<div style="text-align:center;color:var(--text-light);padding:60px 20px;grid-column:1/-1"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto 14px;opacity:.4"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>No facilities have been added yet.</div>';
+    return;
+  }
+  const isAdmin = currentRole === 'admin';
+  grid.innerHTML = allFacilities.map(f => {
+    const facEmps  = allEmployees.filter(e => e.facility_id === f.id);
+    const activeN  = facEmps.filter(e => e.status === 'active').length;
+    const topEmps  = facEmps.slice(0, 5);
+    const moreN    = facEmps.length - topEmps.length;
+
+    const empSection = isAdmin
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+           <div><div class="fac-emp-count">${facEmps.length}</div><div class="fac-emp-label">Total Employees</div></div>
+           <div style="text-align:right"><div style="font-size:18px;font-weight:700;color:var(--green)">${activeN}</div><div class="fac-emp-label">Active</div></div>
+         </div>
+         <div class="fac-emp-list">${
+           topEmps.length
+             ? topEmps.map(e => `<div class="fac-emp-item"><span class="fac-emp-dot ${e.status}"></span>${e.name}<span style="margin-left:auto;font-size:11px;color:var(--text-light)">${e.department||''}</span></div>`).join('') + (moreN>0?`<div style="font-size:11.5px;color:var(--text-light);padding-top:5px">+${moreN} more employee${moreN!==1?'s':''}</div>`:'')
+             : '<div style="font-size:12.5px;color:var(--text-light);padding:4px 0">No employees assigned.</div>'
+         }</div>`
+      : `<div style="font-size:13px;color:var(--text-mid);padding:6px 0">
+           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:5px"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+           License: <strong>${f.license||'—'}</strong>
+         </div>`;
+
+    const actions = isAdmin
+      ? `<div class="fac-card-actions">
+           <button class="btn btn-secondary btn-sm" style="flex:1" onclick="openEditModal('${f.id}')">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+             Edit
+           </button>
+           <button class="btn btn-danger btn-sm" style="flex:1" onclick="triggerDelete('${f.id}','${esc(f.name)}',${facEmps.length})">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+             Delete
+           </button>
+         </div>`
+      : '';
+
+    return `
+    <div class="fac-card">
+      <div class="fac-card-header">
+        <div class="fac-card-name">${f.name}</div>
+        <div class="fac-card-license">License: ${f.license||'—'}</div>
+      </div>
+      <div class="fac-card-body">${empSection}</div>
+      ${actions}
+    </div>`;
+  }).join('');
+}
+
+function openAddModal() {
+  editFacId = null;
+  document.getElementById('facModalTitle').textContent = 'Add Facility';
+  document.getElementById('m-fac-name').value = '';
+  document.getElementById('m-fac-lic').value = '';
+  ['fg-fac-name','fg-fac-lic'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  document.getElementById('facModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const f = allFacilities.find(x => x.id === id);
+  if (!f) return;
+  editFacId = id;
+  document.getElementById('facModalTitle').textContent = 'Edit Facility';
+  document.getElementById('m-fac-name').value = f.name;
+  document.getElementById('m-fac-lic').value = f.license || '';
+  ['fg-fac-name','fg-fac-lic'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  document.getElementById('facModal').classList.add('show');
+}
+
+async function saveFacility() {
+  const name = document.getElementById('m-fac-name').value.trim();
+  const lic  = document.getElementById('m-fac-lic').value.trim();
+  let ok = true;
+  if (!name) { document.getElementById('fg-fac-name').classList.add('has-error'); ok=false; } else document.getElementById('fg-fac-name').classList.remove('has-error');
+  if (!lic)  { document.getElementById('fg-fac-lic').classList.add('has-error'); ok=false; }  else document.getElementById('fg-fac-lic').classList.remove('has-error');
+  if (!ok) return;
+
+  const btn = document.getElementById('btnSaveFac');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    if (editFacId) {
+      await API.updateFacility(editFacId, name, lic);
+      const f = allFacilities.find(x => x.id === editFacId);
+      if (f) { f.name = name; f.license = lic; }
+      API.showToast('Facility updated.', 'success');
+    } else {
+      const res = await API.addFacility(name, lic);
+      allFacilities.push({ id: res.id, name, license: lic });
+      API.showToast('Facility added.', 'success');
+    }
+    closeModal('facModal');
+    renderGrid();
+  } catch(e) {
+    API.showToast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Facility';
+  }
+}
+
+function triggerDelete(id, name, empCount) {
+  document.getElementById('confirmTitle').textContent = `Delete "${name}"?`;
+  document.getElementById('confirmText').textContent = empCount > 0
+    ? `This facility has ${empCount} employee${empCount!==1?'s':''} assigned. They will show no facility after deletion. This cannot be undone.`
+    : 'This facility has no employees. It will be permanently deleted.';
+  document.getElementById('btnConfirmDelete').onclick = () => doDelete(id);
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+async function doDelete(id) {
+  closeModal('confirmModal');
+  try {
+    await API.deleteFacility(id);
+    allFacilities = allFacilities.filter(f => f.id !== id);
+    renderGrid();
+    API.showToast('Facility deleted.', 'success');
+  } catch(e) {
+    API.showToast(e.message);
+  }
+}
+
+function esc(str) { return (str||'').replace(/'/g,"\\'"); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+async function doLogout() { await API.logout(); location.href = 'index.html'; }
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+// ── Bulk Import Facilities ────────────────────────────────────
+let facImportRows = [];
+
+function openImportModal() {
+  facImportRows = [];
+  document.getElementById('facImportPreview').style.display = 'none';
+  document.getElementById('facImportResult').style.display = 'none';
+  document.getElementById('btnDoFacImport').style.display = 'none';
+  document.getElementById('facImportFileInput').value = '';
+  document.getElementById('facImportDropzone').style.display = '';
+  document.getElementById('importModal').classList.add('show');
+}
+
+function handleFacDrop(e) {
+  e.preventDefault();
+  e.currentTarget.style.borderColor = '';
+  e.currentTarget.style.background = '';
+  const file = e.dataTransfer.files[0];
+  if (file) handleFacFileSelect(file);
+}
+
+function handleFacFileSelect(file) {
+  if (!file || !file.name.endsWith('.xlsx')) { API.showToast('Please select an .xlsx file.'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      if (!raw.length) { API.showToast('The file appears empty.'); return; }
+      facImportRows = raw.map(r => {
+        const norm = {};
+        Object.keys(r).forEach(k => { norm[k.toLowerCase().replace(/\s+/g, '_')] = String(r[k]).trim(); });
+        return norm;
+      });
+      showFacImportPreview();
+    } catch (err) { API.showToast('Could not parse file: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showFacImportPreview() {
+  const preview = document.getElementById('facImportPreview');
+  const rows = facImportRows.slice(0, 5);
+  preview.style.display = '';
+  document.getElementById('facImportDropzone').style.display = 'none';
+  preview.innerHTML = `
+    <div style="font-weight:600;font-size:13.5px;margin-bottom:10px">Preview — ${facImportRows.length} row${facImportRows.length !== 1 ? 's' : ''} found</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead><tr>
+          <th style="text-align:left;padding:7px 10px;background:var(--off-white);border:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.5px">name</th>
+          <th style="text-align:left;padding:7px 10px;background:var(--off-white);border:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.5px">license</th>
+        </tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td style="padding:7px 10px;border:1px solid var(--border)">${r['name'] || '—'}</td>
+          <td style="padding:7px 10px;border:1px solid var(--border)">${r['license'] || r['license_number'] || '—'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+    ${facImportRows.length > 5 ? `<div style="font-size:12px;color:var(--text-light);margin-top:6px">…and ${facImportRows.length - 5} more rows</div>` : ''}`;
+  document.getElementById('btnDoFacImport').style.display = '';
+}
+
+async function doFacImport() {
+  const btn = document.getElementById('btnDoFacImport');
+  btn.disabled = true; btn.textContent = 'Importing…';
+  try {
+    const res = await fetch('api/index.php?action=bulk_import_facilities', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rows: facImportRows }),
+    }).then(r => r.json());
+    if (!res.ok) throw new Error(res.error);
+    const result = document.getElementById('facImportResult');
+    result.style.display = '';
+    result.innerHTML = `
+      <div style="background:${res.inserted > 0 ? '#d1fae5' : 'var(--off-white)'};border:1px solid ${res.inserted > 0 ? '#6ee7b7' : 'var(--border)'};border-radius:var(--radius-sm);padding:14px 16px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;color:${res.inserted > 0 ? '#065f46' : 'var(--text-dark)'}">
+          Import Complete: ${res.inserted} added, ${res.skipped} skipped
+        </div>
+        ${res.errors.length ? `<ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--red)">${res.errors.map(e => `<li>${e}</li>`).join('')}</ul>` : ''}
+      </div>`;
+    if (res.inserted > 0) {
+      const facsRes = await API.getFacilities();
+      allFacilities = facsRes.data;
+      renderGrid();
+    }
+    document.getElementById('facImportPreview').style.display = 'none';
+    btn.style.display = 'none';
+  } catch (e) {
+    API.showToast(e.message);
+    btn.disabled = false; btn.textContent = 'Import Facilities';
+  }
+}
+
+function downloadFacTemplate() {
+  const ws = XLSX.utils.aoa_to_sheet([['name', 'license']]);
+  ws['!cols'] = [{ wch: 30 }, { wch: 22 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Facilities');
+  XLSX.writeFile(wb, 'facility-import-template.xlsx');
+}
+</script>
+</body>
+</html>

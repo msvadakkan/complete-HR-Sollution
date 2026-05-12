@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offboarding — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+.progress-bar-wrap { background:var(--border); border-radius:99px; height:7px; margin:10px 0 4px; overflow:hidden; }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--teal),var(--teal-light)); border-radius:99px; transition:width .4s; }
+.task-row { display:flex; align-items:flex-start; gap:12px; padding:9px 4px; border-bottom:1px solid var(--border); }
+.task-row:last-child { border-bottom:none; }
+.task-cb { width:16px; height:16px; accent-color:var(--teal); cursor:pointer; flex-shrink:0; margin-top:2px; }
+.task-title { font-size:13.5px; }
+.task-done .task-title { text-decoration:line-through; color:var(--text-light); }
+.task-date { font-size:11.5px; color:var(--green); margin-top:2px; }
+.cat-header { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-light); padding:14px 0 6px; border-top:1px solid var(--border); margin-top:4px; }
+.cat-header:first-child { border-top:none; padding-top:0; }
+.checklist-modal .modal { max-width:660px; }
+.inline-add { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.inline-add input { flex:1; min-width:180px; }
+.inline-add select { width:140px; }
+.gratuity-box { background:linear-gradient(135deg,var(--teal) 0%,var(--teal-light) 100%); border-radius:var(--radius-sm); padding:14px 18px; color:#fff; }
+.gratuity-box .g-label { font-size:11.5px; color:rgba(255,255,255,.75); margin-bottom:4px; }
+.gratuity-box .g-val { font-size:22px; font-weight:700; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">HR Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Offboarding</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        New Offboarding
+      </button>
+    </div>
+
+    <div class="page-body">
+      <div class="stats-grid" id="statsGrid" style="grid-template-columns:repeat(3,1fr)"></div>
+
+      <div class="filters-bar">
+        <input type="text" id="searchInp" placeholder="Search employee…" oninput="renderTable()">
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="reasonFilter" onchange="renderTable()">
+          <option value="">All Reasons</option>
+          <option value="resignation">Resignation</option>
+          <option value="termination">Termination</option>
+          <option value="contract_completion">Contract Completion</option>
+          <option value="mutual_agreement">Mutual Agreement</option>
+          <option value="retirement">Retirement</option>
+          <option value="abandonment">Abandonment</option>
+        </select>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="clearFilters()">Clear Filters</button>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Last Working Day</th>
+                <th>Reason</th>
+                <th>Gratuity</th>
+                <th>Progress</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <footer style="text-align:center;padding:18px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:8px">
+      Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+    </footer>
+  </main>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Offboarding Record</h3>
+      <button class="btn-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group" id="fg-emp">
+        <label>Employee <span class="req">✦</span></label>
+        <select id="fEmp" onchange="autoCalcGratuity()"><option value="">— Select employee —</option></select>
+        <div class="error-msg">Please select an employee.</div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" id="fg-lastday">
+          <label>Last Working Day <span class="req">✦</span></label>
+          <input type="date" id="fLastDay" onchange="autoCalcGratuity()">
+          <div class="error-msg">Please select last working day.</div>
+        </div>
+        <div class="field-group">
+          <label>Reason</label>
+          <select id="fReason" onchange="autoCalcGratuity()">
+            <option value="resignation">Resignation</option>
+            <option value="termination">Termination</option>
+            <option value="contract_completion">Contract Completion</option>
+            <option value="mutual_agreement">Mutual Agreement</option>
+            <option value="retirement">Retirement</option>
+            <option value="abandonment">Abandonment</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Basic Salary (AED) <small>for gratuity</small></label>
+          <input type="number" id="fBasicSal" min="0" step="0.01" oninput="autoCalcGratuity()" placeholder="0.00">
+        </div>
+        <div class="field-group">
+          <label>Notice Period (days)</label>
+          <input type="number" id="fNotice" min="0" value="30">
+        </div>
+      </div>
+      <!-- Gratuity Calculator -->
+      <div id="gratuityPreview" style="display:none;margin-bottom:16px">
+        <div class="gratuity-box">
+          <div class="g-label">Estimated End-of-Service Gratuity (UAE Federal Decree-Law 33/2021)</div>
+          <div class="g-val" id="gratuityVal">AED 0.00</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:4px" id="gratuityNote"></div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Gratuity Amount (AED) <small>override if needed</small></label>
+        <input type="number" id="fGratuity" min="0" step="0.01" placeholder="Auto-calculated above" value="0">
+      </div>
+      <div class="field-group">
+        <label>Exit Notes</label>
+        <textarea id="fNotes" rows="2" placeholder="Optional notes, exit interview summary…"></textarea>
+      </div>
+      <div style="background:var(--teal-xlight);border-radius:var(--radius-sm);padding:10px 14px;font-size:12.5px;color:var(--teal);margin-top:4px">
+        <strong>UAE Labour Law:</strong> 26 default checklist tasks covering Legal &amp; HR, Finance, IT, Assets, Visa &amp; MOHRE, Documents and Health.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveAdd" onclick="saveRecord()">Create &amp; Generate Checklist</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Offboarding Record</h3>
+      <button class="btn-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field-group">
+          <label>Last Working Day</label>
+          <input type="date" id="eLastDay" onchange="editCalcGratuity()">
+        </div>
+        <div class="field-group">
+          <label>Reason</label>
+          <select id="eReason">
+            <option value="resignation">Resignation</option>
+            <option value="termination">Termination</option>
+            <option value="contract_completion">Contract Completion</option>
+            <option value="mutual_agreement">Mutual Agreement</option>
+            <option value="retirement">Retirement</option>
+            <option value="abandonment">Abandonment</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Basic Salary (AED)</label>
+          <input type="number" id="eBasicSal" min="0" step="0.01" oninput="editCalcGratuity()">
+        </div>
+        <div class="field-group">
+          <label>Notice Period (days)</label>
+          <input type="number" id="eNotice" min="0">
+        </div>
+      </div>
+      <div id="editGratuityPreview" style="display:none;margin-bottom:16px">
+        <div class="gratuity-box">
+          <div class="g-label">Estimated Gratuity (UAE Federal Decree-Law 33/2021)</div>
+          <div class="g-val" id="editGratuityVal">AED 0.00</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:4px" id="editGratuityNote"></div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Gratuity Amount (AED)</label>
+        <input type="number" id="eGratuity" min="0" step="0.01">
+      </div>
+      <div class="field-group">
+        <label>Status</label>
+        <select id="eStatus">
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Exit Notes</label>
+        <textarea id="eNotes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveEdit" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Checklist Modal -->
+<div class="modal-overlay checklist-modal" id="checklistModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="clTitle">Offboarding Checklist</h3>
+        <div id="clSub" style="font-size:12.5px;color:var(--text-light);margin-top:2px"></div>
+      </div>
+      <button class="btn-close" onclick="closeModal('checklistModal')">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:65vh;overflow-y:auto">
+      <!-- Gratuity Summary -->
+      <div id="clGratuityBox" style="display:none;margin-bottom:14px">
+        <div class="gratuity-box">
+          <div class="g-label">End-of-Service Gratuity (UAE Labour Law)</div>
+          <div class="g-val" id="clGratuityVal">—</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:3px" id="clGratuityNote"></div>
+        </div>
+      </div>
+      <!-- Progress -->
+      <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--text-dark)" id="clProgressLabel">0 / 0 tasks</span>
+          <span style="font-size:13px;font-weight:700;color:var(--teal)" id="clProgressPct">0%</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="clProgressBar" style="width:0%"></div></div>
+      </div>
+      <!-- Task list -->
+      <div id="clTaskList"></div>
+      <!-- Add custom task -->
+      <div style="border-top:1.5px solid var(--border);padding-top:14px;margin-top:10px">
+        <div style="font-size:12px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Add Custom Task</div>
+        <div class="inline-add">
+          <input type="text" id="newTaskTitle" placeholder="Task title…">
+          <select id="newTaskCat">
+            <option>Legal & HR</option>
+            <option>Finance</option>
+            <option>IT & Systems</option>
+            <option>Assets</option>
+            <option>Visa & MOHRE</option>
+            <option>Documents</option>
+            <option>Health</option>
+            <option>General</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="addCustomTask()">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('checklistModal')">Close</button>
+      <button class="btn btn-success" id="btnMarkComplete" onclick="markOffboardingComplete()" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Mark as Completed
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding-top:32px">
+      <div class="confirm-icon danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 style="margin-bottom:8px;font-size:17px">Delete Offboarding Record?</h3>
+      <p id="confirmText" style="color:var(--text-light);font-size:13.5px;margin-bottom:24px;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="doDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allRecords   = [];
+let allEmployees = [];
+let editingId    = null;
+let deleteId     = null;
+let currentRec   = null;
+let checklistTasks = [];
+
+const REASON_LABELS = {
+  resignation: 'Resignation', termination: 'Termination',
+  contract_completion: 'Contract End', mutual_agreement: 'Mutual Agreement',
+  retirement: 'Retirement', abandonment: 'Abandonment',
+};
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session || session.role !== 'admin') { location.href = 'index.html'; return; }
+    document.getElementById('sidebarUser').textContent = session.name || 'Admin';
+
+    const [recRes, empRes] = await Promise.all([API.getOffboardings(), API.getEmployees()]);
+    allRecords   = recRes.data;
+    allEmployees = empRes.data;
+
+    const sel = document.getElementById('fEmp');
+    allEmployees.forEach(e => {
+      const o = document.createElement('option');
+      o.value = e.id;
+      o.dataset.join = e.join_date || '';
+      o.textContent  = e.name + ' (' + e.id + ') ' + (e.status === 'resigned' ? '[resigned]' : '');
+      sel.appendChild(o);
+    });
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderStats();
+    renderTable();
+  } catch(e) { console.error(e); location.href = 'index.html'; }
+})();
+
+function renderStats() {
+  const inProg = allRecords.filter(r => r.status === 'in_progress').length;
+  const done   = allRecords.filter(r => r.status === 'completed').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div><div class="stat-label">Total</div><div class="stat-value">${allRecords.length}</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">In Progress</div><div class="stat-value">${inProg}</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Completed</div><div class="stat-value">${done}</div></div></div>`;
+}
+
+function getFiltered() {
+  const q   = document.getElementById('searchInp').value.toLowerCase();
+  const st  = document.getElementById('statusFilter').value;
+  const rsn = document.getElementById('reasonFilter').value;
+  return allRecords.filter(r =>
+    (!q   || (r.employee_name || '').toLowerCase().includes(q)) &&
+    (!st  || r.status === st) &&
+    (!rsn || r.reason === rsn)
+  );
+}
+
+function progressHtml(done, total) {
+  const pct = total ? Math.round(done / total * 100) : 0;
+  return `<div style="min-width:130px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-light);margin-bottom:3px">
+      <span>${done}/${total}</span><span style="font-weight:600;color:${pct===100?'var(--green)':pct>=50?'var(--teal)':'var(--orange)'}">${pct}%</span>
+    </div>
+    <div class="progress-bar-wrap" style="margin:0"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+function renderTable() {
+  const rows = getFiltered();
+  document.getElementById('summaryText').textContent = rows.length + ' record' + (rows.length !== 1 ? 's' : '');
+  const tbody = document.getElementById('tableBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No offboarding records found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const badge = r.status === 'completed'
+      ? '<span class="badge badge-approved"><span class="badge-dot"></span>Completed</span>'
+      : '<span class="badge badge-pending"><span class="badge-dot"></span>In Progress</span>';
+    const grat = parseFloat(r.gratuity_amount || 0);
+    return `<tr>
+      <td><strong>${r.employee_name}</strong><div style="font-size:11px;color:var(--text-light)">${r.employee_id}</div></td>
+      <td style="font-size:12.5px;color:var(--text-mid)">${r.department || '—'}</td>
+      <td>${API.fmtDate(r.last_day)}</td>
+      <td><span style="font-size:12.5px">${REASON_LABELS[r.reason] || r.reason}</span></td>
+      <td style="font-weight:600;color:var(--teal)">${grat ? API.fmtAED(grat) : '<span style="color:var(--text-light);font-weight:400">—</span>'}</td>
+      <td>${progressHtml(+r.done_tasks, +r.total_tasks)}</td>
+      <td>${badge}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="openChecklist('${r.id}')">Checklist</button>
+          <button class="btn btn-secondary btn-sm" onclick="openEditModal('${r.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${r.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['searchInp','statusFilter','reasonFilter'].forEach(id => document.getElementById(id).value = '');
+  renderTable();
+}
+
+// ─── Gratuity Calculator ──────────────────────────────────────────
+function getSelectedJoinDate() {
+  const sel = document.getElementById('fEmp');
+  const opt = sel.options[sel.selectedIndex];
+  return opt ? opt.dataset.join || '' : '';
+}
+
+function autoCalcGratuity() {
+  const joinDate  = getSelectedJoinDate();
+  const lastDay   = document.getElementById('fLastDay').value;
+  const basic     = parseFloat(document.getElementById('fBasicSal').value || 0);
+  const preview   = document.getElementById('gratuityPreview');
+  if (!joinDate || !lastDay || !basic) { preview.style.display = 'none'; return; }
+  const g = API.calcGratuity(joinDate, lastDay, basic);
+  const days = Math.round((new Date(lastDay) - new Date(joinDate + 'T00:00:00')) / 86400000);
+  const years = (days / 365).toFixed(1);
+  preview.style.display = '';
+  document.getElementById('gratuityVal').textContent = API.fmtAED(g);
+  document.getElementById('gratuityNote').textContent = years + ' years of service — capped at 24 months basic salary';
+  document.getElementById('fGratuity').value = g.toFixed(2);
+}
+
+function editCalcGratuity() {
+  if (!editingId) return;
+  const rec     = allRecords.find(x => x.id === editingId);
+  const joinDate= rec ? rec.join_date : '';
+  const lastDay = document.getElementById('eLastDay').value;
+  const basic   = parseFloat(document.getElementById('eBasicSal').value || 0);
+  const preview = document.getElementById('editGratuityPreview');
+  if (!joinDate || !lastDay || !basic) { preview.style.display = 'none'; return; }
+  const g = API.calcGratuity(joinDate, lastDay, basic);
+  const days = Math.round((new Date(lastDay) - new Date(joinDate + 'T00:00:00')) / 86400000);
+  preview.style.display = '';
+  document.getElementById('editGratuityVal').textContent = API.fmtAED(g);
+  document.getElementById('editGratuityNote').textContent = (days / 365).toFixed(1) + ' years of service';
+  document.getElementById('eGratuity').value = g.toFixed(2);
+}
+
+// ─── Modal Operations ─────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('fEmp').value      = '';
+  document.getElementById('fLastDay').value  = '';
+  document.getElementById('fReason').value   = 'resignation';
+  document.getElementById('fBasicSal').value = '';
+  document.getElementById('fNotice').value   = '30';
+  document.getElementById('fGratuity').value = '0';
+  document.getElementById('fNotes').value    = '';
+  document.getElementById('gratuityPreview').style.display = 'none';
+  ['fg-emp','fg-lastday'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  document.getElementById('addModal').classList.add('show');
+}
+
+async function saveRecord() {
+  const empId    = document.getElementById('fEmp').value;
+  const lastDay  = document.getElementById('fLastDay').value;
+  if (!empId)   { document.getElementById('fg-emp').classList.add('has-error');    return; }
+  if (!lastDay) { document.getElementById('fg-lastday').classList.add('has-error'); return; }
+  ['fg-emp','fg-lastday'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  const btn = document.getElementById('btnSaveAdd');
+  btn.disabled = true;
+  try {
+    const res = await API.createOffboarding({
+      employee_id:    empId,
+      last_day:       lastDay,
+      reason:         document.getElementById('fReason').value,
+      basic_salary:   parseFloat(document.getElementById('fBasicSal').value || 0),
+      gratuity_amount:parseFloat(document.getElementById('fGratuity').value || 0),
+      notice_days:    parseInt(document.getElementById('fNotice').value || 30),
+      exit_notes:     document.getElementById('fNotes').value.trim(),
+    });
+    const emp = allEmployees.find(e => e.id === empId);
+    allRecords.unshift({
+      id: res.id, employee_id: empId,
+      employee_name: emp ? emp.name : empId,
+      department: emp ? emp.department : '',
+      facility_id: emp ? emp.facility_id : '',
+      join_date: emp ? emp.join_date : '',
+      last_day: lastDay,
+      reason: document.getElementById('fReason').value,
+      basic_salary: parseFloat(document.getElementById('fBasicSal').value || 0),
+      gratuity_amount: parseFloat(document.getElementById('fGratuity').value || 0),
+      notice_days: parseInt(document.getElementById('fNotice').value || 30),
+      exit_notes: '',
+      status: 'in_progress', done_tasks: 0, total_tasks: 26,
+    });
+    closeModal('addModal');
+    renderStats();
+    renderTable();
+    API.showToast('Offboarding record created with 26 checklist tasks.', 'success');
+  } catch(e) { API.showToast(e.message); }
+  finally { btn.disabled = false; }
+}
+
+function openEditModal(id) {
+  editingId = id;
+  const r = allRecords.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('eLastDay').value  = r.last_day || '';
+  document.getElementById('eReason').value   = r.reason   || 'resignation';
+  document.getElementById('eBasicSal').value = r.basic_salary || '';
+  document.getElementById('eNotice').value   = r.notice_days || 30;
+  document.getElementById('eGratuity').value = r.gratuity_amount || 0;
+  document.getElementById('eStatus').value   = r.status;
+  document.getElementById('eNotes').value    = r.exit_notes || '';
+  document.getElementById('editGratuityPreview').style.display = 'none';
+  document.getElementById('editModal').classList.add('show');
+}
+
+async function saveEdit() {
+  const r = allRecords.find(x => x.id === editingId);
+  if (!r) return;
+  const btn = document.getElementById('btnSaveEdit');
+  btn.disabled = true;
+  const data = {
+    last_day:       document.getElementById('eLastDay').value,
+    reason:         document.getElementById('eReason').value,
+    basic_salary:   parseFloat(document.getElementById('eBasicSal').value || 0),
+    gratuity_amount:parseFloat(document.getElementById('eGratuity').value || 0),
+    notice_days:    parseInt(document.getElementById('eNotice').value || 30),
+    exit_notes:     document.getElementById('eNotes').value.trim(),
+    status:         document.getElementById('eStatus').value,
+  };
+  try {
+    await API.updateOffboarding(editingId, data);
+    Object.assign(r, data);
+    closeModal('editModal');
+    renderStats();
+    renderTable();
+    API.showToast('Record updated.', 'success');
+  } catch(e) { API.showToast(e.message); }
+  finally { btn.disabled = false; }
+}
+
+// ─── Checklist ────────────────────────────────────────────────────
+async function openChecklist(id) {
+  currentRec = allRecords.find(x => x.id === id);
+  if (!currentRec) return;
+  document.getElementById('clTitle').textContent = 'Offboarding — ' + currentRec.employee_name;
+  document.getElementById('clSub').textContent   = (REASON_LABELS[currentRec.reason] || currentRec.reason) + (currentRec.last_day ? ' · Last day: ' + API.fmtDate(currentRec.last_day) : '');
+
+  // Gratuity box
+  const grat = parseFloat(currentRec.gratuity_amount || 0);
+  const gBox = document.getElementById('clGratuityBox');
+  if (grat > 0) {
+    gBox.style.display = '';
+    document.getElementById('clGratuityVal').textContent = API.fmtAED(grat);
+    const years = currentRec.join_date && currentRec.last_day
+      ? ((new Date(currentRec.last_day) - new Date(currentRec.join_date + 'T00:00:00')) / (365.25 * 86400000)).toFixed(1) + ' years service'
+      : '';
+    document.getElementById('clGratuityNote').textContent = years;
+  } else { gBox.style.display = 'none'; }
+
+  document.getElementById('clTaskList').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-light)"><div class="spinner" style="margin:0 auto"></div></div>';
+  document.getElementById('btnMarkComplete').style.display = currentRec.status === 'in_progress' ? '' : 'none';
+  document.getElementById('checklistModal').classList.add('show');
+  try {
+    const res = await API.getOffboardingTasks(id);
+    checklistTasks = res.data;
+    renderChecklist();
+  } catch(e) { API.showToast(e.message); closeModal('checklistModal'); }
+}
+
+function renderChecklist() {
+  const done  = checklistTasks.filter(t => t.status === 'done').length;
+  const total = checklistTasks.length;
+  const pct   = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('clProgressLabel').textContent = done + ' / ' + total + ' tasks completed';
+  document.getElementById('clProgressPct').textContent   = pct + '%';
+  document.getElementById('clProgressBar').style.width   = pct + '%';
+  document.getElementById('clProgressPct').style.color   = pct === 100 ? 'var(--green)' : pct >= 50 ? 'var(--teal)' : 'var(--orange)';
+
+  const groups = {};
+  checklistTasks.forEach(t => { if (!groups[t.category]) groups[t.category] = []; groups[t.category].push(t); });
+
+  document.getElementById('clTaskList').innerHTML = Object.entries(groups).map(([cat, tasks]) => `
+    <div class="cat-header">${cat}</div>
+    ${tasks.map(t => `
+      <div class="task-row ${t.status === 'done' ? 'task-done' : ''}" id="trow-${t.id}">
+        <input type="checkbox" class="task-cb" ${t.status === 'done' ? 'checked' : ''}
+               onchange="toggleTask('${t.id}', this.checked, this, 'offboarding')">
+        <div style="flex:1">
+          <div class="task-title">${t.title}</div>
+          ${t.completed_at ? `<div class="task-date">✓ Done ${API.fmtDate(t.completed_at)}</div>` : ''}
+        </div>
+        <button onclick="removeTask('${t.id}', 'offboarding')" title="Remove" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:14px;padding:0 4px;flex-shrink:0" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-light)'">✕</button>
+      </div>`).join('')}
+  `).join('');
+
+  const rec = allRecords.find(r => r.id === currentRec.id);
+  if (rec) rec.done_tasks = done;
+  renderTable();
+}
+
+async function toggleTask(taskId, done, cb, type) {
+  cb.disabled = true;
+  try {
+    if (type === 'onboarding') await API.toggleOnboardingTask(taskId, done);
+    else await API.toggleOffboardingTask(taskId, done);
+    const task = checklistTasks.find(t => t.id === taskId);
+    if (task) { task.status = done ? 'done' : 'pending'; task.completed_at = done ? new Date().toISOString() : null; }
+    renderChecklist();
+  } catch(e) { API.showToast(e.message); cb.checked = !done; }
+  finally { cb.disabled = false; }
+}
+
+async function removeTask(taskId, type) {
+  try {
+    if (type === 'onboarding') await API.deleteOnboardingTask(taskId);
+    else await API.deleteOffboardingTask(taskId);
+    checklistTasks = checklistTasks.filter(t => t.id !== taskId);
+    const rec = allRecords.find(r => r.id === currentRec.id);
+    if (rec) rec.total_tasks = checklistTasks.length;
+    renderChecklist();
+  } catch(e) { API.showToast(e.message); }
+}
+
+async function addCustomTask() {
+  const title = document.getElementById('newTaskTitle').value.trim();
+  const cat   = document.getElementById('newTaskCat').value;
+  if (!title) { API.showToast('Enter a task title.', 'warning'); return; }
+  try {
+    const res = await API.addOffboardingTask({ record_id: currentRec.id, employee_id: currentRec.employee_id, title, category: cat });
+    checklistTasks.push({ id: res.id, record_id: currentRec.id, employee_id: currentRec.employee_id, category: cat, title, status: 'pending', completed_at: null, order_num: checklistTasks.length });
+    const rec = allRecords.find(r => r.id === currentRec.id);
+    if (rec) rec.total_tasks = checklistTasks.length;
+    document.getElementById('newTaskTitle').value = '';
+    renderChecklist();
+    API.showToast('Task added.', 'success');
+  } catch(e) { API.showToast(e.message); }
+}
+
+async function markOffboardingComplete() {
+  if (!currentRec) return;
+  try {
+    await API.updateOffboarding(currentRec.id, { ...currentRec, status: 'completed' });
+    const rec = allRecords.find(r => r.id === currentRec.id);
+    if (rec) rec.status = 'completed';
+    currentRec.status = 'completed';
+    document.getElementById('btnMarkComplete').style.display = 'none';
+    renderStats();
+    renderTable();
+    API.showToast('Offboarding marked as completed.', 'success');
+  } catch(e) { API.showToast(e.message); }
+}
+
+function confirmDelete(id) {
+  deleteId = id;
+  const r = allRecords.find(x => x.id === id);
+  document.getElementById('confirmText').textContent = `Delete offboarding record for ${r ? r.employee_name : 'this employee'}? All checklist tasks will be removed.`;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+async function doDelete() {
+  if (!deleteId) return;
+  const id = deleteId;
+  closeModal('confirmModal');
+  try {
+    await API.deleteOffboarding(id);
+    allRecords = allRecords.filter(r => r.id !== id);
+    deleteId = null;
+    renderStats();
+    renderTable();
+    API.showToast('Record deleted.', 'success');
+  } catch(e) { API.showToast(e.message); }
+}
+
+function closeModal(id)   { document.getElementById(id).classList.remove('show'); }
+async function doLogout() { await API.logout(); location.href = 'index.html'; }
+function openSidebar()    { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar()   { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>

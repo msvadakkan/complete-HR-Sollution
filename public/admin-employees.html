@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employees — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.emp-avatar { width:34px; height:34px; background:var(--teal-xlight); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--teal); flex-shrink:0; }
+.emp-avatar.resigned { background:#f3f4f6; color:#9ca3af; }
+.exp-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; }
+.exp-ok { background:var(--green); }
+.exp-critical { background:var(--red); }
+.exp-warning  { background:var(--orange); }
+.eid-input { font-family:monospace; letter-spacing:0.5px; }
+/* loading */
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">Leave Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Employees</div>
+          <div class="page-sub" id="empCount">Loading…</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="exportExcel()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Export Excel
+        </button>
+        <button class="btn btn-ghost" onclick="openImportModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Bulk Import
+        </button>
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          Add Employee
+        </button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Filters -->
+      <div class="filters-bar">
+        <input type="text" id="searchInp" placeholder="Search name or employee ID…" oninput="renderTable()">
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="resigned">Resigned</option>
+        </select>
+        <select id="facilityFilter" onchange="renderTable()">
+          <option value="">All Facilities</option>
+        </select>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="margin-bottom:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Facility</th>
+                <th>Emirates ID Exp.</th>
+                <th>Passport Exp.</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="empBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <footer style="text-align:center;padding:18px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:8px">
+      Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+    </footer>
+  </main>
+</div>
+
+<!-- Add/Edit Employee Modal -->
+<div class="modal-overlay" id="empModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="empModalTitle">Add Employee</h3>
+      <button class="btn-close" onclick="closeModal('empModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field-group" id="fg-emp-id">
+          <label>Employee ID <span class="req">✦</span></label>
+          <input type="text" id="m-emp-id" placeholder="e.g. EMP001" maxlength="20" style="text-transform:uppercase;font-family:monospace;letter-spacing:.5px">
+          <div class="field-hint" id="emp-id-hint">Used to log in. Must be unique.</div>
+          <div class="error-msg">Required and must be unique.</div>
+        </div>
+        <div class="field-group" id="fg-password">
+          <label>Password <span class="req">✦</span></label>
+          <input type="text" id="m-password" placeholder="Login password">
+          <div class="error-msg">Required.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" id="fg-name">
+          <label>Full Name <span class="req">✦</span></label>
+          <input type="text" id="m-name" placeholder="Full name">
+          <div class="error-msg">Required.</div>
+        </div>
+        <div class="field-group" id="fg-dept">
+          <label>Department <span class="req">✦</span></label>
+          <input type="text" id="m-dept" placeholder="e.g. Nursing, ICU, Pharmacy">
+          <div class="error-msg">Required.</div>
+        </div>
+      </div>
+      <div class="field-group" id="fg-facility">
+        <label>Facility <span class="req">✦</span></label>
+        <select id="m-facility"><option value="">— Select facility —</option></select>
+        <div class="error-msg">Required.</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-header"><span class="dot"></span>Emirates ID</div>
+      <div class="field-row">
+        <div class="field-group" id="fg-eid">
+          <label>Emirates ID Number</label>
+          <input type="text" id="m-eid" class="eid-input" placeholder="784-XXXX-XXXXXXX-X" maxlength="18">
+          <div class="field-hint">Format: 784-YYYY-NNNNNNN-C</div>
+          <div class="error-msg">Format: 784-YYYY-NNNNNNN-C</div>
+        </div>
+        <div class="field-group">
+          <label>Emirates ID Expiry</label>
+          <input type="date" id="m-eid-exp">
+        </div>
+      </div>
+
+      <div class="sub-header"><span class="dot"></span>Passport</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Passport Number</label>
+          <input type="text" id="m-passport" placeholder="e.g. A1234567" maxlength="20">
+        </div>
+        <div class="field-group">
+          <label>Passport Expiry</label>
+          <input type="date" id="m-passport-exp">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Bayanti Number</label>
+        <input type="text" id="m-bayanti" placeholder="Bayanti number">
+      </div>
+
+      <div class="sub-header"><span class="dot"></span>Visa</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Visa Emirate</label>
+          <select id="m-visa-em">
+            <option value="">— Select —</option>
+            <option>Abu Dhabi</option><option>Dubai</option><option>Sharjah</option>
+            <option>Ajman</option><option>Ras Al Khaimah</option><option>Fujairah</option><option>Umm Al Quwain</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Visa Status</label>
+          <select id="m-visa-st">
+            <option value="">— Select —</option>
+            <option>Sponsored Visa</option>
+            <option>Magenta</option>
+            <option>Visit Visa</option>
+            <option>Under Process</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Facility Licence Status</label>
+          <select id="m-fac-lic-st">
+            <option value="">— Select —</option>
+            <option>Active</option>
+            <option>Not Active</option>
+            <option>Under Process</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Join Date</label>
+          <input type="date" id="m-join">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('empModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveEmp" onclick="saveEmployee()">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Employee Modal -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="viewModalTitle">Employee Details</h3>
+      <button class="btn-close" onclick="closeModal('viewModal')">✕</button>
+    </div>
+    <div class="modal-body" id="viewBody"></div>
+    <div class="modal-footer" id="viewFooter"></div>
+  </div>
+</div>
+
+<!-- Change Facility Modal -->
+<div class="modal-overlay" id="facModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3>Change Facility</h3>
+      <button class="btn-close" onclick="closeModal('facModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--text-mid);margin-bottom:16px">Moving <strong id="facModalEmpName">—</strong> to a new facility.</p>
+      <div class="field-group" id="fg-new-fac">
+        <label>New Facility <span class="req">✦</span></label>
+        <select id="m-new-fac"><option value="">— Select facility —</option></select>
+        <div class="error-msg">Please select a facility.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('facModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveFac" onclick="saveFacilityChange()">Move Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding-top:32px">
+      <div class="confirm-icon danger" id="confirmIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 id="confirmTitle" style="margin-bottom:8px;font-size:17px">Confirm</h3>
+      <p id="confirmText" style="color:var(--text-light);font-size:13.5px;margin-bottom:24px;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Document Control Modal -->
+<div class="modal-overlay" id="docModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="docModalTitle">Document Control</h3>
+      <button class="btn-close" onclick="closeModal('docModal')">✕</button>
+    </div>
+    <div class="modal-body" id="docModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('docModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Import Modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>Bulk Import Employees</h3>
+      <button class="btn-close" onclick="closeModal('importModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--teal-xlight);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Required Columns</div>
+        <div style="font-size:12.5px;color:var(--text-mid);line-height:1.8">
+          <strong>employee_id</strong>, <strong>name</strong>, <strong>password</strong> — required<br>
+          department, facility_id, eid_number, eid_expiry, passport_number, passport_expiry, bayanti_number, visa_emirate, visa_status, join_date — optional
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="downloadTemplate()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Download Template
+        </button>
+      </div>
+      <div id="importDropzone" style="border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s" onclick="document.getElementById('importFileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--teal)';this.style.background='var(--teal-xlight)'" ondragleave="this.style.borderColor='';this.style.background=''" ondrop="handleDrop(event)">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto 12px;color:var(--text-light)"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <div style="font-size:14px;font-weight:600;color:var(--text-mid)">Click to select or drag & drop Excel file</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px">.xlsx files only</div>
+      </div>
+      <input type="file" id="importFileInput" accept=".xlsx" style="display:none" onchange="handleFileSelect(this.files[0])">
+      <div id="importPreview" style="display:none;margin-top:20px"></div>
+      <div id="importResult"  style="display:none;margin-top:16px"></div>
+    </div>
+    <div class="modal-footer" id="importFooter">
+      <button class="btn btn-ghost" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnDoImport" style="display:none" onclick="doImport()">Import Employees</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+/* global XLSX */
+let allEmployees  = [];
+let allFacilities = [];
+let facilitiesMap = {};
+let allLeaves     = [];
+let editEmpId     = null;
+let facEmpId      = null;
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session || session.role !== 'admin') { location.href = 'index.html'; return; }
+    document.getElementById('sidebarUser').textContent = session.name || 'Admin';
+
+    const [empRes, facRes, lvRes] = await Promise.all([
+      API.getEmployees(),
+      API.getFacilities(),
+      API.getLeaves(),
+    ]);
+    allEmployees  = empRes.data;
+    allFacilities = facRes.data;
+    allLeaves     = lvRes.data;
+    allFacilities.forEach(f => { facilitiesMap[f.id] = f.name; });
+
+    const facFilter = document.getElementById('facilityFilter');
+    const mFac      = document.getElementById('m-facility');
+    const mNewFac   = document.getElementById('m-new-fac');
+    allFacilities.forEach(f => {
+      [facFilter, mFac, mNewFac].forEach(sel => {
+        const o = document.createElement('option');
+        o.value = f.id; o.textContent = f.name;
+        sel.appendChild(o);
+      });
+    });
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderTable();
+  } catch (e) {
+    console.error(e);
+    location.href = 'index.html';
+  }
+})();
+
+function facName(id) { return facilitiesMap[id] || '—'; }
+
+function expIndicator(dateStr) {
+  if (!dateStr) return '<span style="color:var(--text-light)">—</span>';
+  const diff = Math.ceil((new Date(dateStr + 'T00:00:00') - new Date()) / 86400000);
+  const cls  = diff < 0 ? 'exp-critical' : diff <= 30 ? 'exp-critical' : diff <= 60 ? 'exp-warning' : 'exp-ok';
+  const label = diff < 0 ? 'Expired' : API.fmtDate(dateStr);
+  return `<span class="exp-dot ${cls}"></span><span style="${diff<=60&&diff>=0?'font-weight:600':''}">${label}</span>`;
+}
+
+function getFiltered() {
+  const q   = document.getElementById('searchInp').value.toLowerCase();
+  const st  = document.getElementById('statusFilter').value;
+  const fac = document.getElementById('facilityFilter').value;
+  return allEmployees.filter(e =>
+    (!q   || e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)) &&
+    (!st  || e.status === st) &&
+    (!fac || e.facility_id === fac)
+  ).sort((a,b) => a.name.localeCompare(b.name));
+}
+
+function renderTable() {
+  const rows = getFiltered();
+  document.getElementById('empCount').textContent = rows.length + ' employee' + (rows.length!==1?'s':'');
+  const tbody = document.getElementById('empBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No employees match the selected filters.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(e => {
+    const init = API.initials(e.name);
+    const resigned = e.status === 'resigned';
+    const actionBtns = resigned
+      ? `<button class="btn btn-secondary btn-sm" onclick="viewEmp('${e.id}')">View</button>
+         <button class="btn btn-danger btn-sm" onclick="triggerConfirm('delete','${e.id}','${esc(e.name)}')">Delete</button>`
+      : `<button class="btn btn-secondary btn-sm" onclick="viewEmp('${e.id}')">View</button>
+         <button class="btn btn-ghost btn-sm" onclick="openEditModal('${e.id}')">Edit</button>
+         <button class="btn btn-warning btn-sm" onclick="openFacModal('${e.id}','${esc(e.name)}')">Facility</button>
+         <button class="btn btn-danger btn-sm" onclick="triggerConfirm('resign','${e.id}','${esc(e.name)}')">Resign</button>`;
+    return `<tr id="erow-${e.id}">
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="emp-avatar ${resigned?'resigned':''}">${init}</div>
+          <div><div style="font-weight:600">${e.name}</div><div style="font-size:11.5px;color:var(--text-light)">${e.id}</div></div>
+        </div>
+      </td>
+      <td>${e.department||'—'}</td>
+      <td>${facName(e.facility_id)}</td>
+      <td>${expIndicator(e.eid_expiry)}</td>
+      <td>${expIndicator(e.passport_expiry)}</td>
+      <td><span class="badge badge-${e.status}"><span class="badge-dot"></span>${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap">${actionBtns}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['searchInp','statusFilter','facilityFilter'].forEach(id => document.getElementById(id).value = '');
+  renderTable();
+}
+
+// ── View Employee ─────────────────────────────────────────────
+function viewEmp(id) {
+  const e = allEmployees.find(x => x.id === id);
+  if (!e) return;
+  const eLeaves = allLeaves.filter(l => l.employee_id === id);
+  const bal = API.calcLeaveBalance(e.join_date, eLeaves);
+  const balColor = bal.remaining <= 5 ? 'var(--red)' : bal.remaining <= 10 ? '#f59e0b' : 'var(--teal)';
+  const expiryHtml = (str) => {
+    if (!str) return '—';
+    const diff = Math.ceil((new Date(str + 'T00:00:00') - new Date()) / 86400000);
+    const cls = diff <= 0 ? 'expiry-critical' : diff <= 30 ? 'expiry-critical' : diff <= 60 ? 'expiry-warning' : '';
+    const suffix = diff < 0 ? ' (Expired)' : diff <= 90 ? ` (${diff}d)` : '';
+    return `<span class="${cls}">${API.fmtDate(str)}${suffix}</span>`;
+  };
+  document.getElementById('viewModalTitle').textContent = e.name;
+  document.getElementById('viewBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:18px 20px;background:linear-gradient(135deg,var(--teal),var(--teal-light));border-radius:var(--radius-sm)">
+      <div style="width:54px;height:54px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;flex-shrink:0">${API.initials(e.name)}</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#fff">${e.name}</div>
+        <div style="font-size:12.5px;color:rgba(255,255,255,.75)">${e.department||'—'} · ${facName(e.facility_id)} · ${e.id}</div>
+        <div style="margin-top:5px"><span class="badge badge-${e.status}">${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></div>
+      </div>
+    </div>
+    <div class="sub-header"><span class="dot"></span>Identity Documents</div>
+    <div class="detail-grid" style="margin-bottom:18px">
+      <div><div class="detail-label">Emirates ID</div><div class="detail-value">${e.eid_number||'—'}</div></div>
+      <div><div class="detail-label">Emirates ID Expiry</div><div class="detail-value">${expiryHtml(e.eid_expiry)}</div></div>
+      <div><div class="detail-label">Passport Number</div><div class="detail-value">${e.passport_number||'—'}</div></div>
+      <div><div class="detail-label">Passport Expiry</div><div class="detail-value">${expiryHtml(e.passport_expiry)}</div></div>
+      <div><div class="detail-label">Bayanti Number</div><div class="detail-value">${e.bayanti_number||'—'}</div></div>
+    </div>
+    <div class="sub-header"><span class="dot"></span>Visa &amp; Employment</div>
+    <div class="detail-grid" style="margin-bottom:18px">
+      <div><div class="detail-label">Visa Emirate</div><div class="detail-value">${e.visa_emirate||'—'}</div></div>
+      <div><div class="detail-label">Visa Status</div><div class="detail-value">${e.visa_status||'—'}</div></div>
+      <div><div class="detail-label">Facility Licence Status</div><div class="detail-value">${e.facility_license_status||'—'}</div></div>
+      <div><div class="detail-label">Join Date</div><div class="detail-value">${API.fmtDate(e.join_date)}</div></div>
+      <div><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-${e.status}">${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></div></div>
+    </div>
+    <div class="sub-header"><span class="dot"></span>Leave Balance</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px">
+      <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;border:1px solid var(--border)">
+        <div style="font-size:22px;font-weight:700;color:var(--teal)">${bal.entitlement}</div>
+        <div style="font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-top:3px">Entitlement</div>
+      </div>
+      <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;border:1px solid var(--border)">
+        <div style="font-size:22px;font-weight:700;color:var(--red)">${bal.taken}</div>
+        <div style="font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-top:3px">Days Taken</div>
+      </div>
+      <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;border:1px solid var(--border)">
+        <div style="font-size:22px;font-weight:700;color:${balColor}">${bal.remaining}</div>
+        <div style="font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-top:3px">Remaining</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-light);margin-top:-10px;margin-bottom:18px">${bal.monthsService} months of service · UAE law: 2.5 days/month (first year), 30 days/year thereafter</div>
+    <div class="sub-header"><span class="dot"></span>Leave History (${eLeaves.length})</div>
+    ${eLeaves.length
+      ? eLeaves.slice(0,5).map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--off-white);border-radius:var(--radius-sm);margin-bottom:7px"><div><span style="font-weight:600;font-size:13px">${l.leave_type} Leave</span><span style="font-size:12px;color:var(--text-light);margin-left:8px">${API.fmtDate(l.start_date)} → ${API.fmtDate(l.rejoin_date)}</span></div><span class="badge badge-${l.status}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></div>`).join('')
+      : '<div style="color:var(--text-light);font-size:13px;padding:8px 0">No leave requests.</div>'}`;
+
+  const footer = document.getElementById('viewFooter');
+  footer.innerHTML = `<button class="btn btn-ghost" onclick="closeModal('viewModal')">Close</button>`;
+  footer.innerHTML += `<button class="btn btn-secondary" onclick="closeModal('viewModal');openDocModal('${e.id}','${esc(e.name)}')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    Documents
+  </button>`;
+  if (e.status === 'active') {
+    footer.innerHTML += `
+      <button class="btn btn-ghost" onclick="closeModal('viewModal');openEditModal('${e.id}')">Edit</button>
+      <button class="btn btn-warning" onclick="closeModal('viewModal');openFacModal('${e.id}','${esc(e.name)}')">Change Facility</button>
+      <button class="btn btn-danger" onclick="closeModal('viewModal');triggerConfirm('resign','${e.id}','${esc(e.name)}')">Mark Resigned</button>`;
+  }
+  document.getElementById('viewModal').classList.add('show');
+}
+
+// ── Add/Edit Modal ─────────────────────────────────────────────
+function openAddModal() {
+  editEmpId = null;
+  document.getElementById('empModalTitle').textContent = 'Add Employee';
+  ['m-emp-id','m-name','m-dept','m-eid','m-passport','m-bayanti','m-password'].forEach(id => document.getElementById(id).value = '');
+  ['m-eid-exp','m-passport-exp','m-join'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-facility').value = '';
+  document.getElementById('m-visa-em').value = '';
+  document.getElementById('m-visa-st').value = '';
+  document.getElementById('m-fac-lic-st').value = '';
+  document.getElementById('m-emp-id').readOnly = false;
+  document.getElementById('emp-id-hint').textContent = 'Used to log in. Must be unique.';
+  document.querySelectorAll('#empModal .field-group').forEach(fg => fg.classList.remove('has-error'));
+  document.getElementById('empModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const e = allEmployees.find(x => x.id === id);
+  if (!e) return;
+  editEmpId = id;
+  document.getElementById('empModalTitle').textContent = 'Edit Employee — ' + e.name;
+  document.getElementById('m-emp-id').value         = e.id || '';
+  document.getElementById('m-emp-id').readOnly      = true;
+  document.getElementById('emp-id-hint').textContent = 'Employee ID cannot be changed.';
+  document.getElementById('m-name').value          = e.name || '';
+  document.getElementById('m-dept').value          = e.department || '';
+  document.getElementById('m-facility').value      = e.facility_id || '';
+  document.getElementById('m-password').value      = e.password || '';
+  document.getElementById('m-eid').value           = e.eid_number || '';
+  document.getElementById('m-eid-exp').value       = e.eid_expiry || '';
+  document.getElementById('m-passport').value      = e.passport_number || '';
+  document.getElementById('m-passport-exp').value  = e.passport_expiry || '';
+  document.getElementById('m-bayanti').value       = e.bayanti_number || '';
+  document.getElementById('m-visa-em').value       = e.visa_emirate || '';
+  document.getElementById('m-visa-st').value       = e.visa_status || '';
+  document.getElementById('m-fac-lic-st').value    = e.facility_license_status || '';
+  document.getElementById('m-join').value          = e.join_date || '';
+  document.querySelectorAll('#empModal .field-group').forEach(fg => fg.classList.remove('has-error'));
+  document.getElementById('empModal').classList.add('show');
+}
+
+function fErr(id, msg) { const el=document.getElementById(id); el.classList.add('has-error'); if(msg) el.querySelector('.error-msg').textContent=msg; }
+function fOk(id)       { document.getElementById(id).classList.remove('has-error'); }
+
+async function saveEmployee() {
+  const empId    = document.getElementById('m-emp-id').value.trim().toUpperCase();
+  const name     = document.getElementById('m-name').value.trim();
+  const dept     = document.getElementById('m-dept').value.trim();
+  const facId    = document.getElementById('m-facility').value;
+  const password = document.getElementById('m-password').value.trim();
+  const eid      = document.getElementById('m-eid').value.trim();
+  let ok = true;
+  if (!editEmpId && !empId) { fErr('fg-emp-id','Employee ID is required.'); ok=false; } else fOk('fg-emp-id');
+  if (!name)     { fErr('fg-name'); ok=false; } else fOk('fg-name');
+  if (!dept)     { fErr('fg-dept'); ok=false; } else fOk('fg-dept');
+  if (!facId)    { fErr('fg-facility'); ok=false; } else fOk('fg-facility');
+  if (!password) { fErr('fg-password'); ok=false; } else fOk('fg-password');
+  if (eid && !/^\d{3}-\d{4}-\d{7}-\d$/.test(eid)) { fErr('fg-eid','Format: 784-YYYY-NNNNNNN-C'); ok=false; } else fOk('fg-eid');
+  if (!ok) return;
+
+  const data = {
+    employee_id: empId,
+    name, department:dept, facility_id:facId, password,
+    eid_number: eid,
+    eid_expiry: document.getElementById('m-eid-exp').value,
+    passport_number: document.getElementById('m-passport').value.trim(),
+    passport_expiry: document.getElementById('m-passport-exp').value,
+    bayanti_number: document.getElementById('m-bayanti').value.trim(),
+    visa_emirate: document.getElementById('m-visa-em').value,
+    visa_status: document.getElementById('m-visa-st').value,
+    facility_license_status: document.getElementById('m-fac-lic-st').value,
+    join_date: document.getElementById('m-join').value,
+  };
+
+  const btn = document.getElementById('btnSaveEmp');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    if (editEmpId) {
+      await API.updateEmployee(editEmpId, data);
+      const idx = allEmployees.findIndex(e => e.id === editEmpId);
+      if (idx >= 0) allEmployees[idx] = { ...allEmployees[idx], ...data };
+      API.showToast('Employee updated.', 'success');
+    } else {
+      const res = await API.addEmployee(data);
+      allEmployees.push({ id: res.id, status:'active', ...data });
+      API.showToast('Employee added.', 'success');
+    }
+    closeModal('empModal');
+    renderTable();
+  } catch(e) {
+    API.showToast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Employee';
+  }
+}
+
+// Auto-format EID input
+document.getElementById('m-eid').addEventListener('input', function() {
+  let v = this.value.replace(/[^0-9]/g,'');
+  if (v.length>3)  v = v.slice(0,3)+'-'+v.slice(3);
+  if (v.length>8)  v = v.slice(0,8)+'-'+v.slice(8);
+  if (v.length>16) v = v.slice(0,16)+'-'+v.slice(16);
+  this.value = v.slice(0,18);
+});
+
+// ── Change Facility ───────────────────────────────────────────
+function openFacModal(empId, empName) {
+  facEmpId = empId;
+  const e = allEmployees.find(x => x.id === empId);
+  document.getElementById('facModalEmpName').textContent = empName;
+  document.getElementById('m-new-fac').value = e ? e.facility_id : '';
+  document.getElementById('fg-new-fac').classList.remove('has-error');
+  document.getElementById('facModal').classList.add('show');
+}
+
+async function saveFacilityChange() {
+  const newFacId = document.getElementById('m-new-fac').value;
+  if (!newFacId) { document.getElementById('fg-new-fac').classList.add('has-error'); return; }
+  const btn = document.getElementById('btnSaveFac');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const e = allEmployees.find(x => x.id === facEmpId);
+    await API.updateEmployee(facEmpId, { ...e, facility_id: newFacId, password: e.password });
+    const idx = allEmployees.findIndex(x => x.id === facEmpId);
+    if (idx >= 0) allEmployees[idx].facility_id = newFacId;
+    closeModal('facModal');
+    renderTable();
+    API.showToast('Facility updated.', 'success');
+  } catch(err) {
+    API.showToast(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Move Employee';
+  }
+}
+
+// ── Confirm (resign / delete) ─────────────────────────────────
+function triggerConfirm(type, id, name) {
+  const icon = document.getElementById('confirmIcon');
+  const btn  = document.getElementById('confirmBtn');
+  if (type === 'resign') {
+    icon.className = 'confirm-icon warning';
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+    document.getElementById('confirmTitle').textContent = 'Mark as Resigned?';
+    document.getElementById('confirmText').textContent  = `${name} will be marked as resigned and will no longer be able to log in.`;
+    btn.textContent = 'Yes, Mark Resigned'; btn.className = 'btn btn-warning';
+  } else {
+    icon.className = 'confirm-icon danger';
+    icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
+    document.getElementById('confirmTitle').textContent = 'Delete Employee?';
+    document.getElementById('confirmText').textContent  = `Permanently delete ${name}? This cannot be undone.`;
+    btn.textContent = 'Yes, Delete'; btn.className = 'btn btn-danger';
+  }
+  btn.onclick = () => doConfirm(type, id);
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+async function doConfirm(type, id) {
+  closeModal('confirmModal');
+  try {
+    if (type === 'resign') {
+      await API.resignEmployee(id);
+      const e = allEmployees.find(x => x.id === id);
+      if (e) e.status = 'resigned';
+      API.showToast('Employee marked as resigned.', 'success');
+    } else {
+      await API.deleteEmployee(id);
+      allEmployees = allEmployees.filter(x => x.id !== id);
+      API.showToast('Employee deleted.', 'success');
+    }
+    renderTable();
+  } catch(e) {
+    API.showToast(e.message);
+  }
+}
+
+function esc(str) { return (str||'').replace(/'/g,"\\'"); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+async function doLogout() { await API.logout(); location.href = 'index.html'; }
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+function exportExcel() {
+  const rows = getFiltered();
+  if (!rows.length) { API.showToast('No data to export.', 'warning'); return; }
+  const data = rows.map(e => ({
+    'Employee ID':      e.id,
+    'Name':             e.name,
+    'Department':       e.department || '',
+    'Facility':         facName(e.facility_id),
+    'Status':           e.status.charAt(0).toUpperCase() + e.status.slice(1),
+    'Emirates ID':      e.eid_number || '',
+    'EID Expiry':       e.eid_expiry || '',
+    'Passport Number':  e.passport_number || '',
+    'Passport Expiry':  e.passport_expiry || '',
+    'Bayanti Number':   e.bayanti_number || '',
+    'Visa Emirate':              e.visa_emirate || '',
+    'Visa Status':               e.visa_status || '',
+    'Facility Licence Status':   e.facility_license_status || '',
+    'Join Date':                 e.join_date || '',
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [12,22,16,24,10,20,12,18,14,14,14,16,12].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Employees');
+  XLSX.writeFile(wb, 'employees-report-' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
+
+// ── Document Control ──────────────────────────────────────────
+const DOC_TYPES = ['Passport','Emirates ID','Residence Visa','Medical License','Degree Certificate','Experience Certificate','CV'];
+let docEmpId = '';
+
+async function openDocModal(empId, empName) {
+  docEmpId = empId;
+  document.getElementById('docModalTitle').textContent = 'Documents — ' + empName;
+  document.getElementById('docModalBody').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light)">Loading…</div>';
+  document.getElementById('docModal').classList.add('show');
+  await renderDocModal();
+}
+
+async function renderDocModal() {
+  try {
+    const res = await fetch(`api/index.php?action=get_documents&employee_id=${encodeURIComponent(docEmpId)}`).then(r=>r.json());
+    const docs = res.data || [];
+    const docMap = {};
+    docs.forEach(d => { docMap[d.doc_type] = d; });
+
+    document.getElementById('docModalBody').innerHTML = DOC_TYPES.map(type => {
+      const d = docMap[type] || {};
+      const expiry = d.expiry_date || '';
+      let expiryBadge = '';
+      if (expiry) {
+        const diff = Math.ceil((new Date(expiry+'T00:00:00') - new Date()) / 86400000);
+        const cls = diff <= 0 ? 'color:var(--red)' : diff <= 30 ? 'color:var(--red)' : diff <= 90 ? 'color:#f59e0b' : 'color:var(--green)';
+        expiryBadge = `<span style="font-size:11px;${cls};font-weight:600;margin-left:8px">${diff<=0?'EXPIRED':diff+'d left'}</span>`;
+      }
+      return `
+      <div style="border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);cursor:pointer" onclick="toggleDocSection('ds-${type.replace(/\s/g,'_')}')">
+          <div style="font-weight:600;font-size:13.5px">${type} ${d.doc_number ? '<span style="font-size:11.5px;color:var(--text-mid);font-weight:400">— '+d.doc_number+'</span>' : ''} ${expiryBadge}</div>
+          <span style="font-size:11px;color:var(--text-light)">${d.id ? 'Saved' : 'Not set'} ▼</span>
+        </div>
+        <div id="ds-${type.replace(/\s/g,'_')}" style="display:none;padding:14px 16px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px">Document Number</label>
+              <input type="text" value="${d.doc_number||''}" placeholder="e.g. A1234567" id="dn-${type.replace(/\s/g,'_')}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-family:inherit;background:var(--off-white)">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px">Issue Date</label>
+              <input type="date" value="${d.issue_date||''}" id="di-${type.replace(/\s/g,'_')}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-family:inherit;background:var(--off-white)">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px">Expiry Date</label>
+              <input type="date" value="${d.expiry_date||''}" id="de-${type.replace(/\s/g,'_')}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-family:inherit;background:var(--off-white)">
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px">Notes</label>
+              <input type="text" value="${d.notes||''}" placeholder="Optional notes" id="dnt-${type.replace(/\s/g,'_')}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;font-family:inherit;background:var(--off-white)">
+            </div>
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px">Upload File (PDF, JPG, PNG, DOC — max 10MB)</label>
+            ${d.file_name ? `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--teal-xlight);border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:8px;font-size:12.5px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+              <a href="api/index.php?action=serve_document&doc_id=${d.id}" target="_blank" style="color:var(--teal);font-weight:600;text-decoration:none;flex:1">${d.file_name}</a>
+              <button class="btn btn-danger btn-sm" onclick="deleteDocFile('${d.id}')">Remove</button>
+            </div>` : ''}
+            <input type="file" id="df-${type.replace(/\s/g,'_')}" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="font-size:12.5px;width:100%">
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" onclick="saveDoc('${type}')">Save Metadata</button>
+            ${d.id ? `<button class="btn btn-secondary btn-sm" onclick="uploadDocFile('${d.id}','${type}')">Upload File</button>` : ''}
+            ${d.id ? `<button class="btn btn-danger btn-sm" onclick="deleteDoc('${d.id}','${type}')">Clear All</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('docModalBody').innerHTML = '<div style="color:var(--red);padding:16px">Failed to load documents.</div>';
+  }
+}
+
+function toggleDocSection(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+async function saveDoc(type) {
+  const key = type.replace(/\s/g,'_');
+  const payload = {
+    employee_id: docEmpId, doc_type: type,
+    doc_number:  document.getElementById('dn-'+key)?.value.trim() || '',
+    issue_date:  document.getElementById('di-'+key)?.value || '',
+    expiry_date: document.getElementById('de-'+key)?.value || '',
+    notes:       document.getElementById('dnt-'+key)?.value.trim() || '',
+  };
+  try {
+    const res = await fetch('api/index.php?action=save_document', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload),
+    }).then(r=>r.json());
+    if (!res.ok) throw new Error(res.error);
+    API.showToast(type + ' saved.', 'success');
+    await renderDocModal();
+  } catch(e) { API.showToast(e.message); }
+}
+
+async function deleteDoc(docId, type) {
+  try {
+    const res = await fetch('api/index.php?action=delete_document', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:docId}),
+    }).then(r=>r.json());
+    if (!res.ok) throw new Error(res.error);
+    API.showToast(type + ' cleared.', 'success');
+    await renderDocModal();
+  } catch(e) { API.showToast(e.message); }
+}
+
+async function uploadDocFile(docId, type) {
+  const key  = type.replace(/\s/g,'_');
+  const file = document.getElementById('df-'+key)?.files[0];
+  if (!file) { API.showToast('Please select a file first.', 'warning'); return; }
+  const fd = new FormData();
+  fd.append('doc_id', docId);
+  fd.append('file', file);
+  try {
+    const res = await fetch('api/index.php?action=upload_document', { method:'POST', body:fd }).then(r=>r.json());
+    if (!res.ok) throw new Error(res.error);
+    API.showToast('File uploaded.', 'success');
+    await renderDocModal();
+  } catch(e) { API.showToast(e.message); }
+}
+
+async function deleteDocFile(docId) {
+  try {
+    const res = await fetch('api/index.php?action=delete_document_file', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({doc_id:docId}),
+    }).then(r=>r.json());
+    if (!res.ok) throw new Error(res.error);
+    API.showToast('File removed.', 'success');
+    await renderDocModal();
+  } catch(e) { API.showToast(e.message); }
+}
+
+// ── Bulk Import ───────────────────────────────────────────────
+let importRows = [];
+
+function openImportModal() {
+  importRows = [];
+  document.getElementById('importPreview').style.display = 'none';
+  document.getElementById('importResult').style.display = 'none';
+  document.getElementById('btnDoImport').style.display = 'none';
+  document.getElementById('importFileInput').value = '';
+  document.getElementById('importDropzone').style.display = '';
+  document.getElementById('importModal').classList.add('show');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.currentTarget.style.borderColor = '';
+  e.currentTarget.style.background = '';
+  const file = e.dataTransfer.files[0];
+  if (file) handleFileSelect(file);
+}
+
+function handleFileSelect(file) {
+  if (!file || !file.name.endsWith('.xlsx')) { API.showToast('Please select an .xlsx file.'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(ws, {defval:''});
+      if (!raw.length) { API.showToast('The file appears empty.'); return; }
+      importRows = raw.map(r => {
+        const norm = {};
+        Object.keys(r).forEach(k => { norm[k.toLowerCase().replace(/\s+/g,'_')] = String(r[k]).trim(); });
+        return norm;
+      });
+      showImportPreview();
+    } catch(err) { API.showToast('Could not parse file: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showImportPreview() {
+  const preview = document.getElementById('importPreview');
+  const cols = ['employee_id','name','password','department','facility_id','join_date'];
+  const rows = importRows.slice(0, 5);
+  preview.style.display = '';
+  document.getElementById('importDropzone').style.display = 'none';
+  preview.innerHTML = `
+    <div style="font-weight:600;font-size:13.5px;margin-bottom:10px">Preview — ${importRows.length} row${importRows.length!==1?'s':''} found</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead><tr>${cols.map(c=>`<th style="text-align:left;padding:7px 10px;background:var(--off-white);border:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.5px">${c}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td style="padding:7px 10px;border:1px solid var(--border);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r[c]||'—'}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>
+    ${importRows.length > 5 ? `<div style="font-size:12px;color:var(--text-light);margin-top:6px">…and ${importRows.length-5} more rows</div>` : ''}`;
+  document.getElementById('btnDoImport').style.display = '';
+}
+
+async function doImport() {
+  const btn = document.getElementById('btnDoImport');
+  btn.disabled = true; btn.textContent = 'Importing…';
+  try {
+    const res = await fetch('api/index.php?action=bulk_import_employees', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({rows: importRows}),
+    }).then(r=>r.json());
+    if (!res.ok) throw new Error(res.error);
+    const result = document.getElementById('importResult');
+    result.style.display = '';
+    result.innerHTML = `
+      <div style="background:${res.inserted>0?'#d1fae5':'var(--off-white)'};border:1px solid ${res.inserted>0?'#6ee7b7':'var(--border)'};border-radius:var(--radius-sm);padding:14px 16px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;color:${res.inserted>0?'#065f46':'var(--text-dark)'}">
+          Import Complete: ${res.inserted} added, ${res.skipped} skipped
+        </div>
+        ${res.errors.length ? `<ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--red)">${res.errors.map(e=>`<li>${e}</li>`).join('')}</ul>` : ''}
+      </div>`;
+    if (res.inserted > 0) {
+      const empRes = await API.getEmployees();
+      allEmployees = empRes.data;
+      renderTable();
+    }
+    document.getElementById('importPreview').style.display = 'none';
+    btn.style.display = 'none';
+  } catch(e) {
+    API.showToast(e.message);
+    btn.disabled = false; btn.textContent = 'Import Employees';
+  }
+}
+
+function downloadTemplate() {
+  const cols = ['employee_id','name','password','department','facility_id','eid_number','eid_expiry','passport_number','passport_expiry','bayanti_number','visa_emirate','visa_status','facility_license_status','join_date'];
+  const ws = XLSX.utils.aoa_to_sheet([cols]);
+  ws['!cols'] = cols.map(() => ({ wch: 18 }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Employees');
+  XLSX.writeFile(wb, 'employee-import-template.xlsx');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard — HR Portal</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+body { background:linear-gradient(135deg,#e8f5f5 0%,#f7f9f9 55%,#fdf8ee 100%); min-height:100vh; }
+.emp-wrap { max-width:860px; margin:0 auto; padding:0 16px 60px; }
+.emp-nav { background:var(--white); border-bottom:1px solid var(--border); box-shadow:0 2px 12px rgba(14,107,107,.07); padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:62px; position:sticky; top:0; z-index:100; margin:0 -16px; }
+.emp-nav-brand { display:flex; align-items:center; gap:10px; }
+.emp-nav-brand svg { width:22px; height:22px; color:var(--teal); }
+.emp-nav-brand-text { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--teal); }
+.emp-nav-right { display:flex; align-items:center; gap:14px; }
+.emp-nav-name { font-size:13.5px; font-weight:600; color:var(--text-mid); }
+.emp-nav-id   { font-size:11.5px; color:var(--text-light); }
+.btn-nav-logout { display:flex; align-items:center; gap:6px; padding:7px 14px; background:var(--teal-xlight); color:var(--teal); border:none; border-radius:99px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s; }
+.btn-nav-logout:hover { background:#c0e4e4; }
+.welcome-banner { background:linear-gradient(135deg,var(--teal) 0%,var(--teal-light) 100%); border-radius:var(--radius); padding:22px 26px; margin:24px 0 20px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.welcome-banner h2 { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; margin-bottom:4px; }
+.welcome-banner p  { font-size:13px; color:rgba(255,255,255,.78); }
+.welcome-avatar { width:52px; height:52px; background:rgba(255,255,255,.2); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:#fff; }
+.quick-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+.qs-card { background:var(--white); border-radius:var(--radius-sm); padding:14px 16px; border:1px solid var(--border); text-align:center; }
+.qs-val { font-size:24px; font-weight:700; color:var(--text-dark); }
+.qs-lbl { font-size:11px; color:var(--text-light); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
+.lr-card { background:var(--white); border-radius:var(--radius-sm); border:1px solid var(--border); padding:16px 18px; margin-bottom:10px; display:flex; align-items:flex-start; gap:14px; transition:box-shadow .15s; }
+.lr-card:hover { box-shadow:var(--shadow); }
+.lr-type-icon { width:38px; height:38px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.lr-type-icon svg { width:17px; height:17px; }
+.li-annual    { background:var(--teal-xlight); color:var(--teal); }
+.li-sick      { background:var(--red-light);   color:var(--red); }
+.li-maternity { background:#fce7f3;             color:#be185d; }
+.li-paternity { background:#eff6ff;             color:#1e40af; }
+.li-paid      { background:var(--green-light);  color:var(--green); }
+.li-unpaid    { background:#f3f4f6;             color:#6b7280; }
+.li-other     { background:var(--yellow-light); color:#78350f; }
+.lr-info  { flex:1; min-width:0; }
+.lr-title { font-weight:600; font-size:14px; color:var(--text-dark); }
+.lr-meta  { font-size:12.5px; color:var(--text-light); display:flex; flex-wrap:wrap; gap:12px; margin-top:3px; }
+.lr-meta svg { width:12px; height:12px; vertical-align:-1px; }
+.lr-remarks { font-size:12px; color:var(--text-mid); margin-top:5px; font-style:italic; }
+.empty-msg { text-align:center; padding:48px 20px; color:var(--text-light); }
+.empty-msg svg { width:40px; height:40px; margin:0 auto 12px; display:block; opacity:.35; }
+.form-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+.form-card-header { background:linear-gradient(90deg,var(--teal) 0%,var(--teal-light) 100%); padding:14px 22px; display:flex; align-items:center; gap:10px; }
+.form-card-header h3 { font-size:14px; font-weight:600; color:#fff; }
+.form-card-header svg { width:15px; height:15px; color:rgba(255,255,255,.85); }
+.profile-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+.profile-hero { background:linear-gradient(135deg,var(--teal) 0%,var(--teal-light) 100%); padding:28px 26px; display:flex; align-items:center; gap:18px; }
+.profile-avatar { width:64px; height:64px; background:rgba(255,255,255,.2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-size:24px; font-weight:700; color:#fff; flex-shrink:0; }
+.profile-hero-name { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:#fff; margin-bottom:3px; }
+.profile-hero-meta { font-size:13px; color:rgba(255,255,255,.75); }
+.expiry-critical { color:var(--red); font-weight:700; }
+.expiry-warning  { color:var(--orange); font-weight:700; }
+#successOverlay { display:none; position:fixed; inset:0; background:rgba(14,107,107,.18); backdrop-filter:blur(4px); z-index:999; align-items:center; justify-content:center; }
+#successOverlay.show { display:flex; animation:fadeIn .3s ease; }
+.success-card { background:#fff; border-radius:20px; padding:44px 36px; text-align:center; max-width:360px; width:90%; box-shadow:var(--shadow-lg); }
+.success-icon { width:60px; height:60px; background:linear-gradient(135deg,var(--teal),var(--teal-light)); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
+.success-icon svg { width:28px; height:28px; color:#fff; }
+.success-card h2 { font-family:'Playfair Display',serif; color:var(--teal); font-size:22px; margin-bottom:8px; }
+.success-card p  { color:var(--text-light); font-size:13.5px; margin-bottom:22px; line-height:1.6; }
+/* loading */
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="emp-wrap" id="appWrap" style="display:none">
+  <!-- Navbar -->
+  <nav class="emp-nav">
+    <div class="emp-nav-brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+      <span class="emp-nav-brand-text">HR Portal</span>
+    </div>
+    <div class="emp-nav-right">
+      <div style="text-align:right"><div class="emp-nav-name" id="navName">—</div><div class="emp-nav-id" id="navId">—</div></div>
+      <button class="btn-nav-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <div class="welcome-banner">
+    <div><h2 id="welcomeName">Welcome back!</h2><p id="welcomeFac">—</p></div>
+    <div class="welcome-avatar" id="welcomeInitials">?</div>
+  </div>
+
+  <div class="quick-stats" style="grid-template-columns:repeat(2,1fr)">
+    <div class="qs-card"><div class="qs-val" id="qsTotal">—</div><div class="qs-lbl">Total Requests</div></div>
+    <div class="qs-card"><div class="qs-val" style="color:var(--orange)" id="qsPending">—</div><div class="qs-lbl">Pending</div></div>
+    <div class="qs-card"><div class="qs-val" style="color:var(--green)" id="qsApproved">—</div><div class="qs-lbl">Approved</div></div>
+    <div class="qs-card"><div class="qs-val" id="qsLeaveBalance">—</div><div class="qs-lbl">Leave Days Left</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar" style="border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border);border-bottom:1.5px solid var(--border)">
+    <button class="tab-btn active" onclick="showTab('requests')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:5px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      My Requests
+    </button>
+    <button class="tab-btn" onclick="showTab('new')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:5px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      Submit Leave
+    </button>
+    <button class="tab-btn" onclick="showTab('profile')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:5px"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      My Profile
+    </button>
+    <button class="tab-btn" onclick="showTab('payslips')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:5px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Payslips
+    </button>
+    <button class="tab-btn" onclick="showTab('docs')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:-2px;margin-right:5px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Documents
+    </button>
+  </div>
+
+  <!-- My Requests pane -->
+  <div class="tab-pane active" id="pane-requests" style="background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:20px">
+    <div id="requestsList"></div>
+  </div>
+
+  <!-- Submit Leave pane -->
+  <div class="tab-pane" id="pane-new">
+    <div class="form-card" style="margin-top:0">
+      <div class="form-card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <h3>Submit Leave Request</h3>
+      </div>
+      <div style="padding:22px">
+        <div id="leaveBalanceBanner" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:var(--teal-xlight);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:18px">
+          <div style="font-size:13px;color:var(--text-mid)">Leave Balance: <strong id="lbEntitlement">—</strong> entitlement &nbsp;·&nbsp; <strong id="lbTaken" style="color:var(--red)">—</strong> taken &nbsp;·&nbsp; <strong id="lbRemaining" style="color:var(--teal)">—</strong> remaining</div>
+          <div id="lbService" style="font-size:11.5px;color:var(--text-light)"></div>
+        </div>
+        <div class="field-group" id="fg-ltype">
+          <label>Leave Type <span class="req">✦</span></label>
+          <select id="ltype">
+            <option value="">— Select leave type —</option>
+            <option value="Annual">Annual Leave</option>
+            <option value="Sick">Sick Leave</option>
+            <option value="Maternity">Maternity Leave</option>
+            <option value="Paternity">Paternity Leave</option>
+            <option value="Paid">Paid Leave</option>
+            <option value="Unpaid">Unpaid Leave</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="error-msg">Please select a leave type.</div>
+        </div>
+        <div class="field-row">
+          <div class="field-group" id="fg-sdate">
+            <label>Start Date <span class="req">✦</span></label>
+            <input type="date" id="sdate">
+            <div class="error-msg">Please select a start date.</div>
+          </div>
+          <div class="field-group" id="fg-rdate">
+            <label>Rejoining Date <span class="req">✦</span></label>
+            <input type="date" id="rdate">
+            <div class="error-msg">Must be after start date.</div>
+          </div>
+        </div>
+        <div class="field-group" id="fg-pal" style="max-width:320px">
+          <label>Pending Annual Leave <span style="font-weight:400;text-transform:none;letter-spacing:0">(carry-forward days)</span></label>
+          <input type="number" id="pal" min="0" max="365" placeholder="0">
+          <div class="error-msg">Enter a valid number (0 or above).</div>
+        </div>
+        <div class="field-group">
+          <label>Remarks</label>
+          <textarea id="remarks" placeholder="Any additional notes or reason for leave…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-lg" id="btnSubmit" onclick="submitLeave()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Submit Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Profile pane -->
+  <div class="tab-pane" id="pane-profile">
+    <div class="profile-card" style="margin-top:0">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profileInitials">?</div>
+        <div><div class="profile-hero-name" id="profileName">—</div><div class="profile-hero-meta" id="profileMeta">—</div></div>
+      </div>
+      <div style="padding:22px">
+        <div class="sub-header"><span class="dot"></span>Identity Documents</div>
+        <div class="detail-grid" style="margin-bottom:20px">
+          <div><div class="detail-label">Emirates ID</div><div class="detail-value" id="pEid">—</div></div>
+          <div><div class="detail-label">Emirates ID Expiry</div><div class="detail-value" id="pEidExp">—</div></div>
+          <div><div class="detail-label">Passport Number</div><div class="detail-value" id="pPass">—</div></div>
+          <div><div class="detail-label">Passport Expiry</div><div class="detail-value" id="pPassExp">—</div></div>
+          <div><div class="detail-label">Bayanti Number</div><div class="detail-value" id="pBayanti">—</div></div>
+        </div>
+        <div class="sub-header"><span class="dot"></span>Visa &amp; Employment</div>
+        <div class="detail-grid">
+          <div><div class="detail-label">Visa Emirate</div><div class="detail-value" id="pVisaEm">—</div></div>
+          <div><div class="detail-label">Visa Status</div><div class="detail-value" id="pVisaSt">—</div></div>
+          <div><div class="detail-label">Join Date</div><div class="detail-value" id="pJoin">—</div></div>
+          <div><div class="detail-label">Employee ID</div><div class="detail-value" id="pEmpId">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Payslips pane -->
+  <div class="tab-pane" id="pane-payslips" style="background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:20px">
+    <div id="payslipsList"></div>
+  </div>
+
+  <!-- Company Documents pane -->
+  <div class="tab-pane" id="pane-docs" style="background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:20px">
+    <div id="docsList"></div>
+  </div>
+
+  <footer style="text-align:center;padding:20px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:12px">
+    Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+  </footer>
+</div>
+
+<!-- Success overlay -->
+<div id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+    <h2>Request Submitted!</h2>
+    <p>Your leave request has been submitted and is awaiting admin approval.</p>
+    <button class="btn btn-secondary" onclick="closeSuccess()">View My Requests</button>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+let empData    = null;
+let empPayroll = [];
+let empDocs    = [];
+
+const ICONS = {
+  Annual:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+  Sick:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>',
+  Maternity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14c-5 0-8 2-8 4"/></svg>',
+  Paternity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857"/></svg>',
+  Paid:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+  Unpaid:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>',
+  Other:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+};
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session || session.role !== 'employee') { location.href = 'index.html'; return; }
+    const [meRes, leavesRes, facsRes, payRes, docsRes] = await Promise.all([
+      API.getMe(), API.getLeaves(), API.getFacilities(), API.getPayroll(), API.getCompanyDocs()
+    ]);
+    empData    = meRes.data;
+    empPayroll = payRes.data;
+    empDocs    = docsRes.data;
+    const facilityName = facsRes.data.find(f => f.id === empData.facility_id)?.name || empData.facility_id || '—';
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderHeader(empData, session, facilityName);
+    renderProfile(empData);
+    renderRequests(leavesRes.data);
+    renderPayslips();
+    renderDocs();
+  } catch (e) {
+    console.error(e);
+    location.href = 'index.html';
+  }
+})();
+
+async function doLogout() {
+  await API.logout();
+  location.href = 'index.html';
+}
+
+function renderHeader(emp, session, facilityName) {
+  const init = API.initials(emp.name);
+  document.getElementById('navName').textContent = emp.name;
+  document.getElementById('navId').textContent   = emp.id;
+  document.getElementById('welcomeName').textContent = 'Welcome, ' + emp.name.split(' ')[0] + '!';
+  document.getElementById('welcomeFac').textContent  = (emp.department || '—') + ' · ' + (facilityName || '—');
+  document.getElementById('welcomeInitials').textContent  = init;
+  document.getElementById('profileInitials').textContent  = init;
+  document.getElementById('profileName').textContent      = emp.name;
+  document.getElementById('profileMeta').textContent      = (emp.department||'—') + ' · ' + emp.id;
+}
+
+function expiryClass(str) {
+  if (!str) return '';
+  const diff = Math.ceil((new Date(str + 'T00:00:00') - new Date()) / 86400000);
+  return diff <= 0 ? 'expiry-critical' : diff <= 30 ? 'expiry-critical' : diff <= 60 ? 'expiry-warning' : '';
+}
+function setExpiryEl(id, str) {
+  const el = document.getElementById(id);
+  if (!str) { el.textContent = '—'; return; }
+  const diff = Math.ceil((new Date(str + 'T00:00:00') - new Date()) / 86400000);
+  const sfx = diff < 0 ? ' (Expired)' : diff <= 90 ? ` (${diff}d)` : '';
+  el.textContent = API.fmtDate(str) + sfx;
+  el.className = 'detail-value ' + expiryClass(str);
+}
+
+function renderProfile(emp) {
+  document.getElementById('pEmpId').textContent   = emp.id;
+  document.getElementById('pEid').textContent     = emp.eid_number || '—';
+  document.getElementById('pPass').textContent    = emp.passport_number || '—';
+  document.getElementById('pBayanti').textContent = emp.bayanti_number || '—';
+  document.getElementById('pVisaEm').textContent  = emp.visa_emirate || '—';
+  document.getElementById('pVisaSt').textContent  = emp.visa_status || '—';
+  document.getElementById('pJoin').textContent    = API.fmtDate(emp.join_date);
+  setExpiryEl('pEidExp',  emp.eid_expiry);
+  setExpiryEl('pPassExp', emp.passport_expiry);
+}
+
+function renderRequests(leaves) {
+  document.getElementById('qsTotal').textContent    = leaves.length;
+  document.getElementById('qsPending').textContent  = leaves.filter(l=>l.status==='pending').length;
+  document.getElementById('qsApproved').textContent = leaves.filter(l=>l.status==='approved').length;
+  const bal = API.calcLeaveBalance(empData ? empData.join_date : '', leaves);
+  const remEl = document.getElementById('qsLeaveBalance');
+  remEl.textContent = bal.remaining;
+  remEl.style.color = bal.remaining <= 5 ? 'var(--red)' : bal.remaining <= 10 ? '#f59e0b' : 'var(--teal)';
+  document.getElementById('lbEntitlement').textContent = bal.entitlement + ' days';
+  document.getElementById('lbTaken').textContent = bal.taken + ' days';
+  const lbRem = document.getElementById('lbRemaining');
+  lbRem.textContent = bal.remaining + ' days';
+  lbRem.style.color = bal.remaining <= 5 ? 'var(--red)' : bal.remaining <= 10 ? '#f59e0b' : 'var(--teal)';
+  document.getElementById('lbService').textContent = bal.monthsService + ' months of service';
+  if (empData && empData.join_date) document.getElementById('lbService').textContent += ' · Joined ' + API.fmtDate(empData.join_date);
+  const el = document.getElementById('requestsList');
+  if (!leaves.length) {
+    el.innerHTML = '<div class="empty-msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><div>No leave requests yet.</div><div style="font-size:12px;margin-top:5px">Use the "Submit Leave" tab to request time off.</div></div>';
+    return;
+  }
+  el.innerHTML = leaves.map(l => {
+    const icon = ICONS[l.leave_type] || ICONS.Other;
+    const iconCls = 'li-' + (l.leave_type || 'other').toLowerCase();
+    const reviewed = l.reviewed_at ? `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>Reviewed: ${API.fmtDate(l.reviewed_at)}</span>` : '';
+    return `<div class="lr-card">
+      <div class="lr-type-icon ${iconCls}">${icon}</div>
+      <div class="lr-info">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="lr-title">${l.leave_type} Leave</span>
+          <span class="badge badge-${l.status}"><span class="badge-dot"></span>${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span>
+        </div>
+        <div class="lr-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>${API.fmtDate(l.start_date)} → ${API.fmtDate(l.rejoin_date)}</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Submitted: ${API.fmtDate(l.submitted_at)}</span>
+          ${reviewed}
+        </div>
+        ${l.remarks ? `<div class="lr-remarks">"${l.remarks}"</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', ['requests','new','profile','payslips','docs'][i]===name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+}
+
+function renderPayslips() {
+  const el = document.getElementById('payslipsList');
+  if (!empPayroll.length) {
+    el.innerHTML = '<div class="empty-msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2"/></svg><div>No payslips available yet.</div></div>';
+    return;
+  }
+  el.innerHTML = empPayroll.map(p => `
+    <div class="lr-card" style="align-items:center">
+      <div class="lr-type-icon li-paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+      <div class="lr-info">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="lr-title">${API.fmtPeriod(p.period)}</span>
+          <span class="badge badge-approved"><span class="badge-dot"></span>Paid</span>
+        </div>
+        <div class="lr-meta">
+          <span>Net: <strong style="color:var(--teal)">${API.fmtAED(p.net_salary)}</strong></span>
+          <span>Basic: ${API.fmtAED(p.basic_salary)}</span>
+          ${parseFloat(p.allowances) ? `<span style="color:var(--green)">+${API.fmtAED(p.allowances)} allowances</span>` : ''}
+          ${parseFloat(p.deductions) ? `<span style="color:var(--red)">−${API.fmtAED(p.deductions)} deductions</span>` : ''}
+          ${p.payment_date ? `<span>Paid: ${API.fmtDate(p.payment_date)}</span>` : ''}
+        </div>
+        ${p.notes ? `<div class="lr-remarks">${p.notes}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderDocs() {
+  const el = document.getElementById('docsList');
+  if (!empDocs.length) {
+    el.innerHTML = '<div class="empty-msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><div>No company documents available.</div></div>';
+    return;
+  }
+  el.innerHTML = empDocs.map(d => `
+    <div class="lr-card" style="align-items:center">
+      <div class="lr-type-icon li-annual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+      <div class="lr-info" style="flex:1">
+        <div class="lr-title">${d.title}</div>
+        <div class="lr-meta"><span>${d.category}</span>${d.description ? `<span>${d.description.slice(0,80)}${d.description.length > 80 ? '…' : ''}</span>` : ''}<span>${API.fmtDate(d.uploaded_at)}</span></div>
+      </div>
+      ${d.file_name ? `<a class="btn btn-secondary btn-sm" href="api/index.php?action=serve_company_doc&doc_id=${d.id}" target="_blank" style="flex-shrink:0">Download</a>` : '<span style="font-size:12px;color:var(--text-light);flex-shrink:0">No file</span>'}
+    </div>`).join('');
+}
+
+// Form validation helpers
+function fErr(id, msg) { const el=document.getElementById(id); el.classList.add('has-error'); if(msg) el.querySelector('.error-msg').textContent=msg; }
+function fOk(id)       { document.getElementById(id).classList.remove('has-error'); }
+
+async function submitLeave() {
+  const ltype  = document.getElementById('ltype').value;
+  const sdate  = document.getElementById('sdate').value;
+  const rdate  = document.getElementById('rdate').value;
+  const pal    = document.getElementById('pal').value;
+  const remarks= document.getElementById('remarks').value.trim();
+  let ok = true;
+  if (!ltype) { fErr('fg-ltype','Please select a leave type.'); ok=false; } else fOk('fg-ltype');
+  if (!sdate) { fErr('fg-sdate','Please select a start date.'); ok=false; } else fOk('fg-sdate');
+  if (!rdate) { fErr('fg-rdate','Please select a rejoining date.'); ok=false; }
+  else if (rdate <= sdate) { fErr('fg-rdate','Rejoining date must be after start date.'); ok=false; }
+  else fOk('fg-rdate');
+  if (pal !== '' && (isNaN(pal) || +pal < 0)) { fErr('fg-pal','Enter 0 or above.'); ok=false; } else fOk('fg-pal');
+  if (!ok) return;
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<svg style="animation:spin 1s linear infinite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Submitting…';
+  try {
+    await API.addLeave({ leave_type:ltype, start_date:sdate, rejoin_date:rdate, pending_al:pal||'0', remarks });
+    ['ltype','sdate','rdate','pal','remarks'].forEach(id => { const el=document.getElementById(id); el.tagName==='TEXTAREA'?el.value='':el.value=''; });
+    document.getElementById('successOverlay').classList.add('show');
+  } catch(e) {
+    API.showToast(e.message);
+  } finally {
+    btn.disabled = false; btn.innerHTML = orig;
+  }
+}
+
+async function closeSuccess() {
+  document.getElementById('successOverlay').classList.remove('show');
+  showTab('requests');
+  const r = await API.getLeaves();
+  renderRequests(r.data);
+}
+</script>
+</body>
+</html>

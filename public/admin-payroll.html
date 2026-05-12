@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+.net-display { background:var(--teal-xlight); border:1.5px solid var(--teal); color:var(--teal); font-weight:700; font-size:15px; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">HR Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Payroll</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Add Record
+      </button>
+    </div>
+
+    <div class="page-body">
+
+      <div class="stats-grid" id="statsGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+
+      <div class="filters-bar">
+        <input type="text" id="searchInp" placeholder="Search employee…" oninput="renderTable()">
+        <input type="month" id="periodFilter" onchange="renderTable()" title="Filter by period">
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option value="draft">Draft</option>
+          <option value="paid">Paid</option>
+        </select>
+        <select id="empFilter" onchange="renderTable()">
+          <option value="">All Employees</option>
+        </select>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="clearFilters()">Clear Filters</button>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Period</th>
+                <th>Basic Salary</th>
+                <th>Allowances</th>
+                <th>Deductions</th>
+                <th>Net Salary</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payrollBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    <footer style="text-align:center;padding:18px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:8px">
+      Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+    </footer>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="payrollModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Payroll Record</h3>
+      <button class="btn-close" onclick="closeModal('payrollModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group" id="fg-employee">
+        <label>Employee <span class="req">✦</span></label>
+        <select id="fEmployee"><option value="">— Select employee —</option></select>
+        <div class="error-msg">Please select an employee.</div>
+      </div>
+      <div class="field-group" id="fg-period">
+        <label>Period <span class="req">✦</span></label>
+        <input type="month" id="fPeriod">
+        <div class="error-msg">Please select a period.</div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" id="fg-basic">
+          <label>Basic Salary (AED) <span class="req">✦</span></label>
+          <input type="number" id="fBasic" min="0" step="0.01" placeholder="0.00" oninput="computeNet()">
+          <div class="error-msg">Enter a valid positive amount.</div>
+        </div>
+        <div class="field-group">
+          <label>Allowances (AED)</label>
+          <input type="number" id="fAllow" min="0" step="0.01" value="0" oninput="computeNet()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Deductions (AED)</label>
+          <input type="number" id="fDeduct" min="0" step="0.01" value="0" oninput="computeNet()">
+        </div>
+        <div class="field-group">
+          <label>Net Salary (AED)</label>
+          <input type="number" id="fNet" readonly class="net-display" value="0.00" tabindex="-1">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Payment Date</label>
+          <input type="date" id="fPayDate">
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <select id="fStatus">
+            <option value="draft">Draft</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Notes</label>
+        <textarea id="fNotes" rows="2" placeholder="Optional notes…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('payrollModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSave" onclick="savePayroll()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payslip Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3>Payslip</h3>
+      <button class="btn-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn btn-secondary" onclick="printPayslip()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding-top:32px">
+      <div class="confirm-icon danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 style="margin-bottom:8px;font-size:17px">Delete Record?</h3>
+      <p id="confirmText" style="color:var(--text-light);font-size:13.5px;margin-bottom:24px;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="doDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+let allPayroll   = [];
+let allEmployees = [];
+let facilitiesMap = {};
+let editingId    = null;
+let deleteId     = null;
+let viewingRec   = null;
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session || session.role !== 'admin') { location.href = 'index.html'; return; }
+    document.getElementById('sidebarUser').textContent = session.name || 'Admin';
+
+    const [payRes, empRes, facRes] = await Promise.all([API.getPayroll(), API.getEmployees(), API.getFacilities()]);
+    allPayroll   = payRes.data;
+    allEmployees = empRes.data;
+    facRes.data.forEach(f => { facilitiesMap[f.id] = f.name; });
+
+    const empSel = document.getElementById('fEmployee');
+    const empFilter = document.getElementById('empFilter');
+    allEmployees.filter(e => e.status === 'active').forEach(e => {
+      [empSel, empFilter].forEach(sel => {
+        const o = document.createElement('option');
+        o.value = e.id; o.textContent = e.name + (sel === empSel ? ' (' + e.id + ')' : '');
+        sel.appendChild(o);
+      });
+    });
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderStats();
+    renderTable();
+  } catch(e) { console.error(e); location.href = 'index.html'; }
+})();
+
+function computeNet() {
+  const basic  = parseFloat(document.getElementById('fBasic').value || 0);
+  const allow  = parseFloat(document.getElementById('fAllow').value || 0);
+  const deduct = parseFloat(document.getElementById('fDeduct').value || 0);
+  document.getElementById('fNet').value = (basic + allow - deduct).toFixed(2);
+}
+
+function renderStats() {
+  const paid  = allPayroll.filter(p => p.status === 'paid');
+  const draft = allPayroll.filter(p => p.status === 'draft');
+  const total = paid.reduce((s, p) => s + parseFloat(p.net_salary || 0), 0);
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div><div class="stat-label">Total Records</div><div class="stat-value">${allPayroll.length}</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Paid</div><div class="stat-value">${paid.length}</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Draft</div><div class="stat-value">${draft.length}</div></div></div>
+    <div class="stat-card"><div class="stat-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Total Paid Out</div><div class="stat-value" style="font-size:14px">${API.fmtAED(total)}</div></div></div>`;
+}
+
+function getFiltered() {
+  const q   = document.getElementById('searchInp').value.toLowerCase();
+  const pd  = document.getElementById('periodFilter').value;
+  const st  = document.getElementById('statusFilter').value;
+  const emp = document.getElementById('empFilter').value;
+  return allPayroll.filter(p =>
+    (!q   || (p.employee_name || '').toLowerCase().includes(q)) &&
+    (!pd  || p.period === pd) &&
+    (!st  || p.status === st) &&
+    (!emp || p.employee_id === emp)
+  );
+}
+
+function renderTable() {
+  const rows = getFiltered();
+  document.getElementById('summaryText').textContent = rows.length + ' record' + (rows.length !== 1 ? 's' : '');
+  const tbody = document.getElementById('payrollBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No payroll records match the selected filters.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(p => {
+    const badge = p.status === 'paid'
+      ? '<span class="badge badge-approved"><span class="badge-dot"></span>Paid</span>'
+      : '<span class="badge badge-pending"><span class="badge-dot"></span>Draft</span>';
+    return `<tr>
+      <td><strong>${p.employee_name}</strong><div style="font-size:11px;color:var(--text-light)">${p.employee_id}</div></td>
+      <td style="font-size:12.5px;color:var(--text-mid)">${p.department || '—'}</td>
+      <td><strong>${API.fmtPeriod(p.period)}</strong></td>
+      <td>${API.fmtAED(p.basic_salary)}</td>
+      <td style="color:var(--green)">${API.fmtAED(p.allowances)}</td>
+      <td style="color:var(--red)">−${API.fmtAED(p.deductions)}</td>
+      <td><strong style="color:var(--teal)">${API.fmtAED(p.net_salary)}</strong></td>
+      <td>${badge}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="viewDetail('${p.id}')">View</button>
+          <button class="btn btn-secondary btn-sm" onclick="openEditModal('${p.id}')">Edit</button>
+          ${p.status === 'draft' ? `<button class="btn btn-success btn-sm" onclick="markPaid('${p.id}')">Mark Paid</button>` : ''}
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${p.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['searchInp','periodFilter','statusFilter','empFilter'].forEach(id => document.getElementById(id).value = '');
+  renderTable();
+}
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add Payroll Record';
+  document.getElementById('fEmployee').value   = '';
+  document.getElementById('fEmployee').disabled = false;
+  document.getElementById('fPeriod').value     = '';
+  document.getElementById('fBasic').value      = '';
+  document.getElementById('fAllow').value      = '0';
+  document.getElementById('fDeduct').value     = '0';
+  document.getElementById('fNet').value        = '0.00';
+  document.getElementById('fPayDate').value    = '';
+  document.getElementById('fStatus').value     = 'draft';
+  document.getElementById('fNotes').value      = '';
+  ['fg-employee','fg-period','fg-basic'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  document.getElementById('payrollModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const p = allPayroll.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Payroll Record';
+  document.getElementById('fEmployee').value    = p.employee_id;
+  document.getElementById('fEmployee').disabled = true;
+  document.getElementById('fPeriod').value      = p.period;
+  document.getElementById('fBasic').value       = parseFloat(p.basic_salary).toFixed(2);
+  document.getElementById('fAllow').value       = parseFloat(p.allowances).toFixed(2);
+  document.getElementById('fDeduct').value      = parseFloat(p.deductions).toFixed(2);
+  document.getElementById('fNet').value         = parseFloat(p.net_salary).toFixed(2);
+  document.getElementById('fPayDate').value     = p.payment_date || '';
+  document.getElementById('fStatus').value      = p.status;
+  document.getElementById('fNotes').value       = p.notes || '';
+  ['fg-employee','fg-period','fg-basic'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+  document.getElementById('payrollModal').classList.add('show');
+}
+
+async function savePayroll() {
+  const employee_id  = document.getElementById('fEmployee').value;
+  const period       = document.getElementById('fPeriod').value;
+  const basic_salary = parseFloat(document.getElementById('fBasic').value || 0);
+  const allowances   = parseFloat(document.getElementById('fAllow').value || 0);
+  const deductions   = parseFloat(document.getElementById('fDeduct').value || 0);
+  const payment_date = document.getElementById('fPayDate').value;
+  const status       = document.getElementById('fStatus').value;
+  const notes        = document.getElementById('fNotes').value.trim();
+
+  let valid = true;
+  const chk = (fgId, bad) => { document.getElementById(fgId).classList.toggle('has-error', bad); if (bad) valid = false; };
+  chk('fg-employee', !employee_id);
+  chk('fg-period',   !period);
+  chk('fg-basic',    !basic_salary || basic_salary < 0);
+  if (!valid) return;
+
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  const data = { employee_id, period, basic_salary, allowances, deductions, payment_date, status, notes };
+  try {
+    if (editingId) {
+      await API.updatePayroll(editingId, data);
+      const idx = allPayroll.findIndex(p => p.id === editingId);
+      if (idx >= 0) Object.assign(allPayroll[idx], { ...data, net_salary: basic_salary + allowances - deductions });
+      API.showToast('Payroll record updated.', 'success');
+    } else {
+      const res = await API.addPayroll(data);
+      const emp = allEmployees.find(e => e.id === employee_id);
+      allPayroll.unshift({
+        id: res.id, ...data,
+        net_salary: basic_salary + allowances - deductions,
+        employee_name: emp ? emp.name : employee_id,
+        department: emp ? emp.department : '',
+        facility_id: emp ? emp.facility_id : '',
+      });
+      API.showToast('Payroll record added.', 'success');
+    }
+    closeModal('payrollModal');
+    renderStats();
+    renderTable();
+  } catch(e) {
+    API.showToast(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function markPaid(id) {
+  const p = allPayroll.find(x => x.id === id);
+  if (!p) return;
+  try {
+    const payment_date = p.payment_date || new Date().toISOString().slice(0, 10);
+    await API.updatePayroll(id, { ...p, status: 'paid', payment_date });
+    p.status = 'paid';
+    p.payment_date = payment_date;
+    renderStats();
+    renderTable();
+    API.showToast('Marked as paid.', 'success');
+  } catch(e) { API.showToast(e.message); }
+}
+
+function viewDetail(id) {
+  viewingRec = allPayroll.find(x => x.id === id);
+  if (!viewingRec) return;
+  const p = viewingRec;
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:20px">
+      <div><div class="detail-label">Employee</div><div class="detail-value">${p.employee_name}</div></div>
+      <div><div class="detail-label">Employee ID</div><div class="detail-value">${p.employee_id}</div></div>
+      <div><div class="detail-label">Department</div><div class="detail-value">${p.department || '—'}</div></div>
+      <div><div class="detail-label">Period</div><div class="detail-value">${API.fmtPeriod(p.period)}</div></div>
+      <div><div class="detail-label">Status</div><div class="detail-value">${p.status === 'paid' ? '<span class="badge badge-approved"><span class="badge-dot"></span>Paid</span>' : '<span class="badge badge-pending"><span class="badge-dot"></span>Draft</span>'}</div></div>
+      <div><div class="detail-label">Payment Date</div><div class="detail-value">${API.fmtDate(p.payment_date)}</div></div>
+    </div>
+    <div class="sub-header"><span class="dot"></span>Salary Breakdown</div>
+    <div class="detail-grid" style="margin-bottom:20px">
+      <div><div class="detail-label">Basic Salary</div><div class="detail-value">${API.fmtAED(p.basic_salary)}</div></div>
+      <div><div class="detail-label">Allowances</div><div class="detail-value" style="color:var(--green)">${API.fmtAED(p.allowances)}</div></div>
+      <div><div class="detail-label">Deductions</div><div class="detail-value" style="color:var(--red)">−${API.fmtAED(p.deductions)}</div></div>
+      <div><div class="detail-label">Net Salary</div><div class="detail-value" style="font-size:20px;font-weight:700;color:var(--teal)">${API.fmtAED(p.net_salary)}</div></div>
+    </div>
+    ${p.notes ? `<div class="sub-header"><span class="dot"></span>Notes</div><div style="background:var(--off-white);padding:12px 14px;border-radius:var(--radius-sm);font-size:13.5px;color:var(--text-mid);font-style:italic">"${p.notes}"</div>` : ''}`;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function printPayslip() {
+  if (!viewingRec) return;
+  const p = viewingRec;
+  const w = window.open('', '_blank', 'width=640,height=780');
+  w.document.write(`<!DOCTYPE html><html><head><title>Payslip</title>
+    <style>body{font-family:system-ui,sans-serif;padding:40px;color:#1a1a1a;max-width:520px;margin:0 auto}
+    h1{color:#0e6b6b;font-size:22px;margin-bottom:2px}.sub{color:#888;font-size:13px;margin-bottom:28px}
+    hr{border:none;border-top:1px solid #eee;margin:20px 0}
+    table{width:100%;border-collapse:collapse;margin-bottom:8px}
+    td{padding:9px 6px;border-bottom:1px solid #f0f0f0;font-size:14px}td:last-child{text-align:right;font-weight:600}
+    .net td{background:#f0fafa;font-size:16px;border-bottom:none;padding:13px 6px}.net td:last-child{color:#0e6b6b}
+    .green{color:#27ae60}.red{color:#e74c3c}
+    .footer{margin-top:30px;font-size:11px;color:#bbb;text-align:center}</style></head>
+    <body>
+    <h1>Payslip</h1>
+    <div class="sub">${p.employee_name} (${p.employee_id}) &bull; ${p.department || ''} &bull; ${API.fmtPeriod(p.period)}</div>
+    <table>
+      <tr><td>Basic Salary</td><td>${API.fmtAED(p.basic_salary)}</td></tr>
+      <tr><td>Allowances</td><td class="green">${API.fmtAED(p.allowances)}</td></tr>
+      <tr><td>Deductions</td><td class="red">−${API.fmtAED(p.deductions)}</td></tr>
+      <tr class="net"><td>Net Salary</td><td>${API.fmtAED(p.net_salary)}</td></tr>
+    </table>
+    <hr>
+    <div style="font-size:12px;color:#999">Payment Date: ${API.fmtDate(p.payment_date)} &bull; Status: ${p.status === 'paid' ? 'Paid' : 'Draft'}</div>
+    ${p.notes ? `<div style="margin-top:12px;font-size:13px;color:#666;font-style:italic">Notes: ${p.notes}</div>` : ''}
+    <div class="footer">HR Portal &bull; Generated ${new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})}</div>
+    <script>window.onload=()=>window.print();<\/script>
+    </body></html>`);
+  w.document.close();
+}
+
+function confirmDelete(id) {
+  deleteId = id;
+  const p = allPayroll.find(x => x.id === id);
+  document.getElementById('confirmText').textContent =
+    `Delete payroll record for ${p ? p.employee_name : 'this employee'} — ${API.fmtPeriod(p ? p.period : '')}? This cannot be undone.`;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+async function doDelete() {
+  if (!deleteId) return;
+  const id = deleteId;
+  closeModal('confirmModal');
+  try {
+    await API.deletePayroll(id);
+    allPayroll = allPayroll.filter(p => p.id !== id);
+    deleteId = null;
+    renderStats();
+    renderTable();
+    API.showToast('Record deleted.', 'success');
+  } catch(e) { API.showToast(e.message); }
+}
+
+function closeModal(id)  { document.getElementById(id).classList.remove('show'); }
+async function doLogout() { await API.logout(); location.href = 'index.html'; }
+function openSidebar()   { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>

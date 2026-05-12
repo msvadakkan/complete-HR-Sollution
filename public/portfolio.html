@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>msvadakkan — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --teal:        #0e6b6b;
+  --teal-light:  #1a9090;
+  --teal-dark:   #094f4f;
+  --teal-xlight: #e6f4f4;
+  --gold:        #c9a84c;
+  --gold-light:  #f7e8bb;
+  --white:       #ffffff;
+  --off-white:   #f7f9f9;
+  --border:      #e2eaea;
+  --text-dark:   #1a2e2e;
+  --text-mid:    #4a6363;
+  --text-light:  #7a9999;
+  --radius:      14px;
+  --radius-sm:   9px;
+  --shadow:      0 4px 20px rgba(14,107,107,.10);
+  --shadow-lg:   0 12px 40px rgba(14,107,107,.18);
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; color: var(--text-dark); background: var(--white); line-height: 1.6; }
+
+a { color: var(--teal); text-decoration: none; }
+a:hover { opacity: .78; }
+
+/* ── Nav ────────────────────────────────────────────── */
+.pf-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pf-nav-brand { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--teal); }
+.pf-nav-links { display: flex; gap: 28px; }
+.pf-nav-links a { font-size: 13.5px; font-weight: 600; color: var(--text-mid); transition: color .2s; }
+.pf-nav-links a:hover { color: var(--teal); opacity: 1; }
+
+/* ── Hero ───────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #051a1a 0%, #0b3a3a 45%, #0e6b6b 100%);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 80px 24px 60px; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 30% 60%, rgba(14,107,107,.35) 0%, transparent 60%),
+              radial-gradient(ellipse at 75% 20%, rgba(201,168,76,.12) 0%, transparent 50%);
+}
+.hero-inner { position: relative; max-width: 740px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.85); font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 6px 16px; border-radius: 99px; margin-bottom: 28px;
+}
+.hero-badge span { width: 6px; height: 6px; background: #4ade80; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 7vw, 72px); font-weight: 900;
+  color: #fff; line-height: 1.1; margin-bottom: 18px;
+  letter-spacing: -1px;
+}
+.hero h1 em { color: var(--gold); font-style: normal; }
+.hero-sub {
+  font-size: clamp(15px, 2.5vw, 18px); color: rgba(255,255,255,.7);
+  max-width: 520px; margin: 0 auto 36px; line-height: 1.7;
+}
+.hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn-hero {
+  padding: 13px 28px; border-radius: 99px; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+  transition: transform .2s, box-shadow .2s;
+}
+.btn-hero:hover { transform: translateY(-2px); opacity: 1; }
+.btn-hero-primary { background: var(--gold); color: #1a1a1a; box-shadow: 0 6px 24px rgba(201,168,76,.4); }
+.btn-hero-outline { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.3); }
+.hero-scroll {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  color: rgba(255,255,255,.4); font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  animation: bounce 2s ease infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+.hero-scroll svg { width: 16px; height: 16px; }
+
+/* ── Sections ───────────────────────────────────────── */
+.section { padding: 90px 24px; }
+.section-inner { max-width: 960px; margin: 0 auto; }
+.section-alt { background: var(--off-white); }
+
+.section-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--teal); font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px;
+}
+.section-tag::before { content: ''; width: 24px; height: 2px; background: var(--teal); border-radius: 99px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 40px); font-weight: 700; color: var(--text-dark); margin-bottom: 14px; }
+.section-sub { font-size: 15.5px; color: var(--text-mid); max-width: 560px; line-height: 1.7; }
+
+/* ── About ──────────────────────────────────────────── */
+.about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 60px; align-items: center; margin-top: 52px; }
+@media(max-width:768px){ .about-grid { grid-template-columns:1fr; gap:36px; } }
+
+.avatar-wrap { position: relative; }
+.avatar-ring {
+  width: 240px; height: 240px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-light) 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-lg); margin: 0 auto;
+  font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 900; color: #fff;
+}
+.avatar-badge {
+  position: absolute; bottom: 16px; right: 50%; transform: translateX(80px);
+  background: var(--gold); color: #1a1a1a; font-size: 11px; font-weight: 700;
+  padding: 6px 14px; border-radius: 99px; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(201,168,76,.4);
+}
+.about-details { display: flex; flex-direction: column; gap: 18px; }
+.about-text { font-size: 15.5px; color: var(--text-mid); line-height: 1.75; }
+.about-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--teal-xlight); color: var(--teal); border: 1px solid rgba(14,107,107,.15);
+  font-size: 12.5px; font-weight: 600; padding: 5px 13px; border-radius: 99px;
+}
+.chip svg { width: 12px; height: 12px; }
+.about-stat-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 6px; }
+.about-stat { text-align: center; }
+.about-stat-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--teal); }
+.about-stat-lbl { font-size: 11.5px; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+
+/* ── Skills ─────────────────────────────────────────── */
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 48px; }
+.skill-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s;
+}
+.skill-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.skill-icon {
+  width: 44px; height: 44px; border-radius: 11px; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.skill-icon svg { width: 22px; height: 22px; }
+.skill-icon.teal   { background: var(--teal-xlight); color: var(--teal); }
+.skill-icon.gold   { background: var(--gold-light); color: #92620a; }
+.skill-icon.blue   { background: #eff6ff; color: #1e40af; }
+.skill-icon.green  { background: #dcfce7; color: #166534; }
+.skill-icon.purple { background: #f5f3ff; color: #6d28d9; }
+.skill-icon.rose   { background: #fff1f2; color: #9f1239; }
+.skill-name { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+.skill-desc { font-size: 13px; color: var(--text-light); line-height: 1.55; }
+.skill-bar-wrap { height: 4px; background: var(--border); border-radius: 99px; margin-top: 14px; overflow: hidden; }
+.skill-bar { height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-light)); border-radius: 99px; transition: width 1s ease; }
+
+/* ── Projects ───────────────────────────────────────── */
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; margin-top: 48px; }
+.project-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column;
+}
+.project-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.project-card.featured { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+@media(max-width:700px){ .project-card.featured { grid-template-columns:1fr; grid-column:auto; } }
+.project-cover {
+  background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-light) 100%);
+  padding: 40px 36px; display: flex; align-items: center; justify-content: center;
+  min-height: 220px;
+}
+.project-cover-icon {
+  width: 80px; height: 80px; background: rgba(255,255,255,.15);
+  border-radius: 20px; display: flex; align-items: center; justify-content: center;
+}
+.project-cover-icon svg { width: 40px; height: 40px; color: #fff; }
+.project-body { padding: 28px 28px 24px; flex: 1; display: flex; flex-direction: column; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.project-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 99px; background: var(--teal-xlight); color: var(--teal);
+}
+.project-tag.gold { background: var(--gold-light); color: #92620a; }
+.project-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--text-dark); margin-bottom: 10px; }
+.project-desc { font-size: 14px; color: var(--text-mid); line-height: 1.65; flex: 1; margin-bottom: 20px; }
+.project-features { list-style: none; margin-bottom: 22px; display: flex; flex-direction: column; gap: 6px; }
+.project-features li { font-size: 13px; color: var(--text-mid); display: flex; align-items: flex-start; gap: 8px; }
+.project-features li::before { content: '✓'; color: var(--teal); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.project-links { display: flex; gap: 10px; margin-top: auto; }
+.btn-proj {
+  padding: 9px 18px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  border: none; cursor: pointer; transition: transform .15s, opacity .15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-proj:hover { transform: translateY(-1px); opacity: .85; }
+.btn-proj-primary { background: var(--teal); color: #fff; }
+.btn-proj-ghost { background: var(--teal-xlight); color: var(--teal); }
+
+/* ── Contact ────────────────────────────────────────── */
+.contact-card {
+  background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 60%, var(--teal-light) 100%);
+  border-radius: var(--radius); padding: 60px 48px; text-align: center;
+  box-shadow: var(--shadow-lg); position: relative; overflow: hidden; margin-top: 48px;
+}
+.contact-card::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 250px; height: 250px; border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+.contact-card h2 { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 700; color: #fff; margin-bottom: 12px; position: relative; }
+.contact-card p { font-size: 15.5px; color: rgba(255,255,255,.75); margin-bottom: 32px; position: relative; }
+.contact-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
+.btn-contact {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border-radius: 99px; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer; border: none;
+  transition: transform .2s, box-shadow .2s; text-decoration: none;
+}
+.btn-contact:hover { transform: translateY(-2px); opacity: 1; }
+.btn-contact svg { width: 16px; height: 16px; }
+.btn-contact-white { background: #fff; color: var(--teal); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.btn-contact-outline { background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.3); }
+
+/* ── Footer ─────────────────────────────────────────── */
+.pf-footer {
+  background: var(--text-dark); color: rgba(255,255,255,.45);
+  text-align: center; padding: 28px; font-size: 13px;
+}
+.pf-footer span { color: rgba(255,255,255,.7); font-weight: 600; }
+
+/* ── Animations ─────────────────────────────────────── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { animation: fadeUp .6s ease both; }
+.delay-1 { animation-delay: .1s; }
+.delay-2 { animation-delay: .22s; }
+.delay-3 { animation-delay: .34s; }
+
+@media(max-width:600px){
+  .pf-nav { padding: 0 20px; }
+  .pf-nav-links { gap: 16px; }
+  .section { padding: 60px 20px; }
+  .contact-card { padding: 40px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="pf-nav">
+  <div class="pf-nav-brand">msvadakkan</div>
+  <div class="pf-nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-badge fade-up"><span></span> Available for Projects</div>
+    <h1 class="fade-up delay-1">Full Stack<br><em>Developer</em></h1>
+    <p class="hero-sub fade-up delay-2">
+      Building clean, functional web applications with a focus on real-world HR, management, and business systems.
+    </p>
+    <div class="hero-cta fade-up delay-3">
+      <a href="#projects" class="btn-hero btn-hero-primary">View My Work</a>
+      <a href="#contact" class="btn-hero btn-hero-outline">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+    Scroll
+  </div>
+</section>
+
+<!-- About -->
+<section class="section" id="about">
+  <div class="section-inner">
+    <div class="section-tag">About Me</div>
+    <h2 class="section-title">Who I Am</h2>
+    <p class="section-sub">A passionate developer with experience building end-to-end web solutions — from database design to polished frontends.</p>
+
+    <div class="about-grid">
+      <div class="avatar-wrap">
+        <div class="avatar-ring">MS</div>
+        <div class="avatar-badge">msvadakkan</div>
+      </div>
+      <div class="about-details">
+        <p class="about-text">
+          I specialise in building practical, multi-user web applications — particularly in the HR, healthcare, and business management space. My work spans backend API design, relational databases, and intuitive frontend interfaces.
+        </p>
+        <p class="about-text">
+          I enjoy turning complex workflows into clean, efficient systems that real teams can actually use every day.
+        </p>
+        <div class="about-chips">
+          <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>UAE</div>
+          <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>msvadakkan@gmail.com</div>
+          <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>Open to Work</div>
+        </div>
+        <div class="about-stat-row">
+          <div class="about-stat"><div class="about-stat-num">5+</div><div class="about-stat-lbl">Projects Built</div></div>
+          <div class="about-stat"><div class="about-stat-num">3+</div><div class="about-stat-lbl">Years Experience</div></div>
+          <div class="about-stat"><div class="about-stat-num">100%</div><div class="about-stat-lbl">Dedicated</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills -->
+<section class="section section-alt" id="skills">
+  <div class="section-inner">
+    <div class="section-tag">What I Know</div>
+    <h2 class="section-title">Skills &amp; Technologies</h2>
+    <p class="section-sub">A full stack toolkit for building robust, real-world web applications from scratch.</p>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon teal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        </div>
+        <div class="skill-name">PHP</div>
+        <div class="skill-desc">Server-side scripting, REST APIs, session management, PDO database layer.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:88%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10M12 21V3m0 0L3 12m9-9l9 9"/></svg>
+        </div>
+        <div class="skill-name">JavaScript</div>
+        <div class="skill-desc">Async/await, Fetch API, DOM manipulation, component-style vanilla JS.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+        </div>
+        <div class="skill-name">HTML &amp; CSS</div>
+        <div class="skill-desc">Semantic HTML5, CSS variables, responsive grid/flex layouts, animations.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:92%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        </div>
+        <div class="skill-name">SQLite &amp; SQL</div>
+        <div class="skill-desc">Schema design, prepared statements, foreign keys, WAL journaling, PDO.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:82%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        </div>
+        <div class="skill-name">UI / UX Design</div>
+        <div class="skill-desc">Design systems, consistent component libraries, accessible colour-coded interfaces.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:78%"></div></div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon rose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div class="skill-name">Shell Scripting</div>
+        <div class="skill-desc">Bash &amp; Batch automation, cross-platform installer scripts, environment setup.</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:72%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section class="section" id="projects">
+  <div class="section-inner">
+    <div class="section-tag">My Work</div>
+    <h2 class="section-title">Featured Projects</h2>
+    <p class="section-sub">Practical applications built to solve real business problems.</p>
+
+    <div class="projects-grid">
+
+      <!-- Featured: HR Portal -->
+      <div class="project-card featured">
+        <div class="project-cover">
+          <div class="project-cover-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-tags">
+            <span class="project-tag gold">Featured</span>
+            <span class="project-tag">PHP</span>
+            <span class="project-tag">SQLite</span>
+            <span class="project-tag">JavaScript</span>
+          </div>
+          <div class="project-name">HR Portal — Leave Management System</div>
+          <p class="project-desc">
+            A full-featured, multi-user HR management system built for UAE healthcare facilities. Handles employee leave requests, admin approvals, document expiry tracking (Emirates ID &amp; Passport), and facility management — all on a single PHP + SQLite stack.
+          </p>
+          <ul class="project-features">
+            <li>Multi-user sessions — employees see only their own data, server-side enforced</li>
+            <li>7 leave types with async approve/decline workflow</li>
+            <li>Document expiry alerts with colour-coded severity (30/60/90-day thresholds)</li>
+            <li>Admin dashboard with live stats, facility &amp; employee management</li>
+            <li>Single-command install scripts for Windows and Linux</li>
+          </ul>
+          <div class="project-links">
+            <a href="index.html" class="btn-proj btn-proj-primary">Live Demo →</a>
+            <a href="https://github.com/msvadakkan" target="_blank" rel="noopener" class="btn-proj btn-proj-ghost">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder project 2 -->
+      <div class="project-card">
+        <div class="project-cover" style="background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%);min-height:160px">
+          <div class="project-cover-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-tags"><span class="project-tag" style="background:#eff6ff;color:#1e40af">In Progress</span></div>
+          <div class="project-name">Business Dashboard</div>
+          <p class="project-desc">A reporting and analytics dashboard for small businesses — tracking KPIs, sales, and operational metrics in real time.</p>
+          <div class="project-links">
+            <a href="#contact" class="btn-proj btn-proj-ghost">Coming Soon</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder project 3 -->
+      <div class="project-card">
+        <div class="project-cover" style="background:linear-gradient(135deg,#3b0764 0%,#7c3aed 100%);min-height:160px">
+          <div class="project-cover-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-tags"><span class="project-tag" style="background:#f5f3ff;color:#6d28d9">Scheduling</span></div>
+          <div class="project-name">Staff Scheduling System</div>
+          <p class="project-desc">A shift management and scheduling tool for multi-facility healthcare teams with conflict detection and notifications.</p>
+          <div class="project-links">
+            <a href="#contact" class="btn-proj btn-proj-ghost">Coming Soon</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="section section-alt" id="contact">
+  <div class="section-inner">
+    <div class="section-tag">Get in Touch</div>
+    <h2 class="section-title">Let's Work Together</h2>
+    <p class="section-sub">Have a project in mind? I'd love to hear about it and see how I can help.</p>
+
+    <div class="contact-card">
+      <h2>Ready to build something great?</h2>
+      <p>Drop me an email and let's talk about your project.</p>
+      <div class="contact-links">
+        <a href="mailto:msvadakkan@gmail.com" class="btn-contact btn-contact-white">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          msvadakkan@gmail.com
+        </a>
+        <a href="https://github.com/msvadakkan" target="_blank" rel="noopener" class="btn-contact btn-contact-outline">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="pf-footer">
+  <span>msvadakkan</span> &bull; Built with HTML, CSS &amp; JavaScript &bull; &copy; 2026
+</footer>
+
+</body>
+</html>

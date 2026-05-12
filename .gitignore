@@ -1,0 +1,15 @@
+# SQLite database — regenerated automatically on first run
+data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PHP session files
+/tmp/
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo

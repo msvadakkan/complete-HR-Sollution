@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Requests — HR Portal Admin</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+/* loading */
+#loadingScreen { position:fixed; inset:0; background:#f7f9f9; display:flex; align-items:center; justify-content:center; z-index:9000; }
+.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><div class="spinner"></div></div>
+
+<div class="app-wrap" id="appWrap" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        HR Portal
+      </div>
+      <div class="sidebar-logo-title">HR Portal</div>
+      <div class="sidebar-logo-sub">Leave Management System</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="admin-dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="admin-leaves.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Leave Requests
+      </a>
+      <div class="nav-section">Management</div>
+      <a href="admin-employees.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Employees
+      </a>
+      <a href="admin-facilities.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+        Facilities
+      </a>
+      <a href="admin-payroll.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Payroll
+      </a>
+      <a href="admin-documents.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Documents
+      </a>
+      <a href="admin-onboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Onboarding
+      </a>
+      <a href="admin-offboarding.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Offboarding
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-name" id="sidebarUser">Admin</div>
+      <div class="sidebar-user-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="hamburger" onclick="openSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Leave Requests</div>
+          <div class="page-sub" id="summaryText">Loading…</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="exportExcel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Export Excel
+      </button>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Stats row -->
+      <div class="stats-grid" id="statsGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <input type="text" id="searchInp" placeholder="Search employee name…" oninput="renderTable()">
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="declined">Declined</option>
+        </select>
+        <select id="facilityFilter" onchange="renderTable()">
+          <option value="">All Facilities</option>
+        </select>
+        <select id="typeFilter" onchange="renderTable()">
+          <option value="">All Leave Types</option>
+          <option value="Annual">Annual</option>
+          <option value="Sick">Sick</option>
+          <option value="Maternity">Maternity</option>
+          <option value="Paternity">Paternity</option>
+          <option value="Paid">Paid</option>
+          <option value="Unpaid">Unpaid</option>
+          <option value="Other">Other</option>
+        </select>
+        <button class="btn btn-ghost btn-sm ml-auto" onclick="clearFilters()">Clear Filters</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="margin-bottom:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Facility</th>
+                <th>Leave Type</th>
+                <th>Start Date</th>
+                <th>Rejoin Date</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leavesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+    <footer style="text-align:center;padding:18px 0 10px;font-size:12px;color:var(--text-light);border-top:1px solid var(--border);margin-top:8px">
+      Developed by <a href="portfolio.html" style="color:var(--teal);font-weight:600;text-decoration:none">msvadakkan</a>
+    </footer>
+  </main>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Leave Request Details</h3>
+      <button class="btn-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer" id="detailFooter"></div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-body" style="text-align:center;padding-top:32px">
+      <div class="confirm-icon" id="confirmIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <h3 id="confirmTitle" style="margin-bottom:8px;font-size:17px">Confirm Action</h3>
+      <p id="confirmText" style="color:var(--text-light);font-size:13.5px;margin-bottom:24px;line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+/* global XLSX */
+let allLeaves = [];
+let allFacilities = [];
+let facilitiesMap = {};
+let selectedLeave = null;
+let pendingConfirm = null;
+
+(async () => {
+  try {
+    const { session } = await API.getSession();
+    if (!session || session.role !== 'admin') { location.href = 'index.html'; return; }
+    document.getElementById('sidebarUser').textContent = session.name || 'Admin';
+
+    const [leavesRes, facsRes] = await Promise.all([API.getLeaves(), API.getFacilities()]);
+    allLeaves     = leavesRes.data;
+    allFacilities = facsRes.data;
+    allFacilities.forEach(f => { facilitiesMap[f.id] = f.name; });
+
+    const facSel = document.getElementById('facilityFilter');
+    allFacilities.forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.id; o.textContent = f.name;
+      facSel.appendChild(o);
+    });
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appWrap').style.display = '';
+    renderStats();
+    renderTable();
+  } catch (e) {
+    console.error(e);
+    location.href = 'index.html';
+  }
+})();
+
+function facName(id) { return facilitiesMap[id] || '—'; }
+
+function renderStats() {
+  const pending  = allLeaves.filter(l=>l.status==='pending').length;
+  const approved = allLeaves.filter(l=>l.status==='approved').length;
+  const declined = allLeaves.filter(l=>l.status==='declined').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div><div class="stat-label">Total</div><div class="stat-value">${allLeaves.length}</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Pending</div><div class="stat-value">${pending}</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Approved</div><div class="stat-value">${approved}</div></div></div>
+    <div class="stat-card"><div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Declined</div><div class="stat-value">${declined}</div></div></div>`;
+}
+
+function getFiltered() {
+  const q   = document.getElementById('searchInp').value.toLowerCase();
+  const st  = document.getElementById('statusFilter').value;
+  const fac = document.getElementById('facilityFilter').value;
+  const tp  = document.getElementById('typeFilter').value;
+  return allLeaves.filter(l =>
+    (!q   || l.employee_name.toLowerCase().includes(q)) &&
+    (!st  || l.status === st) &&
+    (!fac || l.facility_id === fac) &&
+    (!tp  || l.leave_type === tp)
+  ).sort((a,b) => new Date(b.submitted_at) - new Date(a.submitted_at));
+}
+
+function renderTable() {
+  const rows = getFiltered();
+  document.getElementById('summaryText').textContent = rows.length + ' request' + (rows.length !== 1 ? 's' : '');
+  const tbody = document.getElementById('leavesBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No leave requests match the selected filters.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(l => {
+    const actions = l.status === 'pending'
+      ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+           <button class="btn btn-secondary btn-sm" onclick="viewDetail('${l.id}')">Details</button>
+           <button class="btn btn-success btn-sm" onclick="confirmAct('${l.id}','approve')">Approve</button>
+           <button class="btn btn-danger btn-sm" onclick="confirmAct('${l.id}','decline')">Decline</button>
+         </div>`
+      : `<button class="btn btn-secondary btn-sm" onclick="viewDetail('${l.id}')">Details</button>`;
+    return `<tr id="lr-${l.id}">
+      <td><strong>${l.employee_name}</strong></td>
+      <td style="font-size:12.5px;color:var(--text-mid)">${l.department||'—'}</td>
+      <td style="font-size:12.5px;color:var(--text-mid)">${facName(l.facility_id)}</td>
+      <td>${l.leave_type||'—'}</td>
+      <td>${API.fmtDate(l.start_date)}</td>
+      <td>${API.fmtDate(l.rejoin_date)}</td>
+      <td style="font-size:12.5px;color:var(--text-light)">${API.fmtDate(l.submitted_at)}</td>
+      <td><span class="badge badge-${l.status}"><span class="badge-dot"></span>${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters() {
+  ['searchInp','statusFilter','facilityFilter','typeFilter'].forEach(id => document.getElementById(id).value = '');
+  renderTable();
+}
+
+function viewDetail(id) {
+  const l = allLeaves.find(x => x.id === id);
+  if (!l) return;
+  selectedLeave = l;
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:20px">
+      <div><div class="detail-label">Employee</div><div class="detail-value">${l.employee_name}</div></div>
+      <div><div class="detail-label">Employee ID</div><div class="detail-value">${l.employee_id}</div></div>
+      <div><div class="detail-label">Department</div><div class="detail-value">${l.department||'—'}</div></div>
+      <div><div class="detail-label">Facility</div><div class="detail-value">${facName(l.facility_id)}</div></div>
+      <div><div class="detail-label">Leave ID</div><div class="detail-value" style="font-size:12px">${l.id}</div></div>
+    </div>
+    <div class="sub-header"><span class="dot"></span>Leave Details</div>
+    <div class="detail-grid" style="margin-bottom:20px">
+      <div><div class="detail-label">Leave Type</div><div class="detail-value">${l.leave_type||'—'}</div></div>
+      <div><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-${l.status}"><span class="badge-dot"></span>${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></div></div>
+      <div><div class="detail-label">Start Date</div><div class="detail-value">${API.fmtDate(l.start_date)}</div></div>
+      <div><div class="detail-label">Rejoining Date</div><div class="detail-value">${API.fmtDate(l.rejoin_date)}</div></div>
+      <div><div class="detail-label">Pending AL Days</div><div class="detail-value">${l.pending_al||'0'} days</div></div>
+      <div><div class="detail-label">Submitted</div><div class="detail-value">${API.fmtDateTime(l.submitted_at)}</div></div>
+      ${l.reviewed_at ? `<div><div class="detail-label">Reviewed</div><div class="detail-value">${API.fmtDateTime(l.reviewed_at)}</div></div>` : ''}
+    </div>
+    ${l.remarks ? `<div class="sub-header"><span class="dot"></span>Remarks</div><div style="background:var(--off-white);padding:12px 14px;border-radius:var(--radius-sm);font-size:13.5px;color:var(--text-mid);font-style:italic">"${l.remarks}"</div>` : ''}`;
+  document.getElementById('detailFooter').innerHTML = l.status === 'pending'
+    ? `<button class="btn btn-ghost" onclick="closeModal('detailModal')">Close</button>
+       <button class="btn btn-danger" onclick="confirmActFromDetail('${l.id}','decline')">Decline</button>
+       <button class="btn btn-success" onclick="confirmActFromDetail('${l.id}','approve')">Approve</button>`
+    : `<button class="btn btn-ghost" onclick="closeModal('detailModal')">Close</button>`;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function confirmActFromDetail(id, action) {
+  closeModal('detailModal');
+  confirmAct(id, action);
+}
+
+function confirmAct(id, action) {
+  pendingConfirm = { id, action };
+  const isApprove = action === 'approve';
+  const icon = document.getElementById('confirmIcon');
+  icon.className = 'confirm-icon ' + (isApprove ? 'warning' : 'danger');
+  icon.innerHTML = isApprove
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+  document.getElementById('confirmTitle').textContent = isApprove ? 'Approve Leave?' : 'Decline Leave?';
+  document.getElementById('confirmText').textContent = isApprove
+    ? 'This will mark the leave request as approved.'
+    : 'This will decline the leave request.';
+  const btn = document.getElementById('confirmBtn');
+  btn.textContent = isApprove ? 'Yes, Approve' : 'Yes, Decline';
+  btn.className = 'btn ' + (isApprove ? 'btn-success' : 'btn-danger');
+  btn.onclick = doConfirm;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+async function doConfirm() {
+  if (!pendingConfirm) return;
+  const { id, action } = pendingConfirm;
+  pendingConfirm = null;
+  closeModal('confirmModal');
+  try {
+    if (action === 'approve') await API.approveLeave(id);
+    else await API.declineLeave(id);
+    const leave = allLeaves.find(l => l.id === id);
+    if (leave) {
+      leave.status = action === 'approve' ? 'approved' : 'declined';
+      leave.reviewed_at = new Date().toISOString();
+    }
+    renderStats();
+    renderTable();
+    API.showToast('Leave request ' + (action === 'approve' ? 'approved' : 'declined') + '.', 'success');
+  } catch(e) {
+    API.showToast(e.message);
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+async function doLogout() { await API.logout(); location.href = 'index.html'; }
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+function exportExcel() {
+  const rows = getFiltered();
+  if (!rows.length) { API.showToast('No data to export.', 'warning'); return; }
+  const data = rows.map(l => ({
+    'Employee Name':  l.employee_name,
+    'Department':     l.department || '',
+    'Facility':       facName(l.facility_id),
+    'Leave Type':     l.leave_type || '',
+    'Start Date':     l.start_date || '',
+    'Rejoin Date':    l.rejoin_date || '',
+    'Pending AL':     l.pending_al || '0',
+    'Remarks':        l.remarks || '',
+    'Status':         l.status.charAt(0).toUpperCase() + l.status.slice(1),
+    'Submitted':      API.fmtDateTime(l.submitted_at),
+    'Reviewed':       l.reviewed_at ? API.fmtDateTime(l.reviewed_at) : '',
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [20,22,14,12,12,11,28,10,18,18].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Leave Requests');
+  XLSX.writeFile(wb, 'leave-report-' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
+</script>
+</body>
+</html>
