@@ -138,12 +138,70 @@ function initDB(PDO $db): void {
             is_public    INTEGER NOT NULL DEFAULT 1,
             uploaded_at  TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS attendance_records (
+            id          TEXT PRIMARY KEY,
+            employee_id TEXT NOT NULL,
+            date        TEXT NOT NULL,
+            check_in    TEXT NOT NULL DEFAULT '',
+            check_out   TEXT NOT NULL DEFAULT '',
+            status      TEXT NOT NULL DEFAULT 'present',
+            notes       TEXT NOT NULL DEFAULT '',
+            created_at  TEXT NOT NULL,
+            UNIQUE(employee_id, date)
+        );
+        CREATE TABLE IF NOT EXISTS duty_rotas (
+            id          TEXT PRIMARY KEY,
+            title       TEXT NOT NULL,
+            facility_id TEXT NOT NULL DEFAULT '',
+            department  TEXT NOT NULL DEFAULT '',
+            start_date  TEXT NOT NULL DEFAULT '',
+            end_date    TEXT NOT NULL DEFAULT '',
+            notes       TEXT NOT NULL DEFAULT '',
+            created_at  TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS duty_rota_shifts (
+            id          TEXT PRIMARY KEY,
+            rota_id     TEXT NOT NULL,
+            employee_id TEXT NOT NULL,
+            shift_date  TEXT NOT NULL,
+            shift_type  TEXT NOT NULL DEFAULT 'off',
+            start_time  TEXT NOT NULL DEFAULT '',
+            end_time    TEXT NOT NULL DEFAULT '',
+            notes       TEXT NOT NULL DEFAULT '',
+            created_at  TEXT NOT NULL,
+            UNIQUE(rota_id, employee_id, shift_date)
+        );
+        CREATE TABLE IF NOT EXISTS driver_schedules (
+            id          TEXT PRIMARY KEY,
+            title       TEXT NOT NULL,
+            facility_id TEXT NOT NULL DEFAULT '',
+            start_date  TEXT NOT NULL DEFAULT '',
+            end_date    TEXT NOT NULL DEFAULT '',
+            notes       TEXT NOT NULL DEFAULT '',
+            created_at  TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS driver_shifts (
+            id               TEXT PRIMARY KEY,
+            schedule_id      TEXT NOT NULL,
+            employee_id      TEXT NOT NULL,
+            shift_date       TEXT NOT NULL,
+            shift_type       TEXT NOT NULL DEFAULT 'off',
+            start_time       TEXT NOT NULL DEFAULT '',
+            end_time         TEXT NOT NULL DEFAULT '',
+            pickup_location  TEXT NOT NULL DEFAULT '',
+            drop_location    TEXT NOT NULL DEFAULT '',
+            vehicle          TEXT NOT NULL DEFAULT '',
+            notes            TEXT NOT NULL DEFAULT '',
+            created_at       TEXT NOT NULL,
+            UNIQUE(schedule_id, employee_id, shift_date)
+        );
     ");
     // Migrations for existing databases
     try { $db->exec("ALTER TABLE leave_requests ADD COLUMN department TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employee_documents ADD COLUMN file_path TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employee_documents ADD COLUMN file_name TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employees ADD COLUMN facility_license_status TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
+    try { $db->exec("ALTER TABLE employees ADD COLUMN phone TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     seedDB($db);
 }
 

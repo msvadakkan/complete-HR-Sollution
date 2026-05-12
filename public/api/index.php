@@ -137,7 +137,7 @@ case 'add_employee':
     $exists->execute([$customId]);
     if ($exists->fetch()) fail('Employee ID "' . $customId . '" is already taken. Choose a different ID.');
     $id = $customId;
-    $db->prepare("INSERT INTO employees (id,password,name,department,facility_id,status,eid_number,eid_expiry,passport_number,passport_expiry,bayanti_number,visa_emirate,visa_status,facility_license_status,join_date) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
+    $db->prepare("INSERT INTO employees (id,password,name,department,facility_id,status,eid_number,eid_expiry,passport_number,passport_expiry,bayanti_number,visa_emirate,visa_status,facility_license_status,join_date,phone) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
         $id, $pw, $name,
         trim($body['department'] ?? ''),     trim($body['facility_id'] ?? ''),
         'active',
@@ -146,6 +146,7 @@ case 'add_employee':
         trim($body['bayanti_number'] ?? ''), trim($body['visa_emirate'] ?? ''),
         trim($body['visa_status'] ?? ''),    trim($body['facility_license_status'] ?? ''),
         trim($body['join_date'] ?? date('Y-m-d')),
+        trim($body['phone'] ?? ''),
     ]);
     ok(['id' => $id]);
 
@@ -155,14 +156,14 @@ case 'update_employee':
     if (!$id) fail('Employee ID required.');
     $db->prepare("UPDATE employees SET password=?,name=?,department=?,facility_id=?,
         eid_number=?,eid_expiry=?,passport_number=?,passport_expiry=?,
-        bayanti_number=?,visa_emirate=?,visa_status=?,facility_license_status=?,join_date=? WHERE id=?")->execute([
+        bayanti_number=?,visa_emirate=?,visa_status=?,facility_license_status=?,join_date=?,phone=? WHERE id=?")->execute([
         trim($body['password'] ?? ''),       trim($body['name'] ?? ''),
         trim($body['department'] ?? ''),     trim($body['facility_id'] ?? ''),
         trim($body['eid_number'] ?? ''),     trim($body['eid_expiry'] ?? ''),
         trim($body['passport_number'] ?? ''),trim($body['passport_expiry'] ?? ''),
         trim($body['bayanti_number'] ?? ''), trim($body['visa_emirate'] ?? ''),
         trim($body['visa_status'] ?? ''),    trim($body['facility_license_status'] ?? ''),
-        trim($body['join_date'] ?? ''),
+        trim($body['join_date'] ?? ''),      trim($body['phone'] ?? ''),
         $id,
     ]);
     ok();
@@ -869,6 +870,309 @@ case 'serve_company_doc':
     header('Content-Length: ' . filesize($filePath));
     readfile($filePath);
     exit;
+
+/* ── Attendance ───────────────────────────────────────────────── */
+case 'get_attendance':
+    $u = auth();
+    $empId    = $body['employee_id']  ?? $_GET['employee_id']  ?? null;
+    $dateFrom = $body['date_from']    ?? $_GET['date_from']    ?? null;
+    $dateTo   = $body['date_to']      ?? $_GET['date_to']      ?? null;
+    $status   = $body['status']       ?? $_GET['status']       ?? null;
+    if ($u['role'] === 'employee') $empId = $u['id'];
+    $where = ['1=1']; $params = [];
+    if ($empId)    { $where[] = 'a.employee_id = ?'; $params[] = $empId; }
+    if ($dateFrom) { $where[] = 'a.date >= ?';        $params[] = $dateFrom; }
+    if ($dateTo)   { $where[] = 'a.date <= ?';        $params[] = $dateTo; }
+    if ($status)   { $where[] = 'a.status = ?';       $params[] = $status; }
+    $s = $db->prepare("SELECT a.*, e.name AS employee_name, e.department, e.facility_id, e.phone
+        FROM attendance_records a JOIN employees e ON a.employee_id = e.id
+        WHERE " . implode(' AND ', $where) . " ORDER BY a.date DESC, e.name");
+    $s->execute($params);
+    ok(['data' => $s->fetchAll()]);
+
+case 'get_attendance_stats':
+    auth('admin');
+    $date  = $body['date'] ?? $_GET['date'] ?? date('Y-m-d');
+    $month = substr($date, 0, 7);
+    $ts = $db->prepare("SELECT status, COUNT(*) AS cnt FROM attendance_records WHERE date=? GROUP BY status");
+    $ts->execute([$date]);
+    $today = [];
+    foreach ($ts->fetchAll() as $r) $today[$r['status']] = (int)$r['cnt'];
+    $ms = $db->prepare("SELECT status, COUNT(*) AS cnt FROM attendance_records WHERE strftime('%Y-%m',date)=? GROUP BY status");
+    $ms->execute([$month]);
+    $month_data = [];
+    foreach ($ms->fetchAll() as $r) $month_data[$r['status']] = (int)$r['cnt'];
+    ok(['today' => $today, 'month' => $month_data]);
+
+case 'mark_attendance':
+    auth('admin');
+    $empId = trim($body['employee_id'] ?? '');
+    $date  = trim($body['date'] ?? '');
+    if (!$empId || !$date) fail('Employee and date are required.');
+    $ex = $db->prepare("SELECT id FROM attendance_records WHERE employee_id=? AND date=?");
+    $ex->execute([$empId, $date]);
+    $row = $ex->fetch();
+    if ($row) {
+        $db->prepare("UPDATE attendance_records SET check_in=?,check_out=?,status=?,notes=? WHERE id=?")->execute([
+            trim($body['check_in']  ?? ''), trim($body['check_out'] ?? ''),
+            trim($body['status']    ?? 'present'), trim($body['notes'] ?? ''), $row['id'],
+        ]);
+        ok(['id' => $row['id']]);
+    } else {
+        $id = uid('ATT');
+        $db->prepare("INSERT INTO attendance_records (id,employee_id,date,check_in,check_out,status,notes,created_at) VALUES (?,?,?,?,?,?,?,?)")->execute([
+            $id, $empId, $date,
+            trim($body['check_in']  ?? ''), trim($body['check_out'] ?? ''),
+            trim($body['status']    ?? 'present'), trim($body['notes'] ?? ''), date(DATE_ATOM),
+        ]);
+        ok(['id' => $id]);
+    }
+
+case 'bulk_mark_attendance':
+    auth('admin');
+    $rows = $body['rows'] ?? [];
+    if (!is_array($rows) || !count($rows)) fail('No rows provided.');
+    $inserted = 0; $updated = 0;
+    foreach ($rows as $r) {
+        $empId = trim($r['employee_id'] ?? '');
+        $date  = trim($r['date'] ?? '');
+        if (!$empId || !$date) continue;
+        $ex = $db->prepare("SELECT id FROM attendance_records WHERE employee_id=? AND date=?");
+        $ex->execute([$empId, $date]);
+        $existing = $ex->fetch();
+        if ($existing) {
+            $db->prepare("UPDATE attendance_records SET check_in=?,check_out=?,status=?,notes=? WHERE id=?")->execute([
+                trim($r['check_in'] ?? ''), trim($r['check_out'] ?? ''),
+                trim($r['status'] ?? 'present'), trim($r['notes'] ?? ''), $existing['id'],
+            ]);
+            $updated++;
+        } else {
+            $db->prepare("INSERT INTO attendance_records (id,employee_id,date,check_in,check_out,status,notes,created_at) VALUES (?,?,?,?,?,?,?,?)")->execute([
+                uid('ATT'), $empId, $date,
+                trim($r['check_in'] ?? ''), trim($r['check_out'] ?? ''),
+                trim($r['status'] ?? 'present'), trim($r['notes'] ?? ''), date(DATE_ATOM),
+            ]);
+            $inserted++;
+        }
+    }
+    ok(compact('inserted', 'updated'));
+
+case 'delete_attendance':
+    auth('admin');
+    $id = $body['id'] ?? '';
+    if (!$id) fail('Attendance record ID required.');
+    $db->prepare("DELETE FROM attendance_records WHERE id=?")->execute([$id]);
+    ok();
+
+/* ── Nurse Duty Rotas ─────────────────────────────────────────── */
+case 'get_rotas':
+    auth('admin');
+    $s = $db->query("SELECT r.*, COUNT(DISTINCT rs.employee_id) AS nurse_count
+        FROM duty_rotas r LEFT JOIN duty_rota_shifts rs ON rs.rota_id = r.id
+        GROUP BY r.id ORDER BY r.start_date DESC");
+    ok(['data' => $s->fetchAll()]);
+
+case 'create_rota':
+    auth('admin');
+    $title = trim($body['title'] ?? '');
+    $start = trim($body['start_date'] ?? '');
+    $end   = trim($body['end_date']   ?? '');
+    if (!$title || !$start || !$end) fail('Title, start date and end date are required.');
+    if ($end < $start) fail('End date must be on or after start date.');
+    $id = uid('ROT');
+    $db->prepare("INSERT INTO duty_rotas (id,title,facility_id,department,start_date,end_date,notes,created_at) VALUES (?,?,?,?,?,?,?,?)")->execute([
+        $id, $title,
+        trim($body['facility_id'] ?? ''), trim($body['department'] ?? ''),
+        $start, $end, trim($body['notes'] ?? ''), date(DATE_ATOM),
+    ]);
+    ok(['id' => $id]);
+
+case 'update_rota':
+    auth('admin');
+    $id = $body['id'] ?? '';
+    if (!$id) fail('Rota ID required.');
+    $db->prepare("UPDATE duty_rotas SET title=?,facility_id=?,department=?,start_date=?,end_date=?,notes=? WHERE id=?")->execute([
+        trim($body['title'] ?? ''),        trim($body['facility_id'] ?? ''),
+        trim($body['department'] ?? ''),   trim($body['start_date'] ?? ''),
+        trim($body['end_date']   ?? ''),   trim($body['notes'] ?? ''), $id,
+    ]);
+    ok();
+
+case 'delete_rota':
+    auth('admin');
+    $id = $body['id'] ?? '';
+    if (!$id) fail('Rota ID required.');
+    $db->prepare("DELETE FROM duty_rota_shifts WHERE rota_id=?")->execute([$id]);
+    $db->prepare("DELETE FROM duty_rotas WHERE id=?")->execute([$id]);
+    ok();
+
+case 'get_rota_shifts':
+    auth('admin');
+    $rotaId = $body['rota_id'] ?? $_GET['rota_id'] ?? '';
+    if (!$rotaId) fail('Rota ID required.');
+    $s = $db->prepare("SELECT rs.*, e.name AS employee_name, e.department, e.phone
+        FROM duty_rota_shifts rs JOIN employees e ON rs.employee_id = e.id
+        WHERE rs.rota_id=? ORDER BY e.name, rs.shift_date");
+    $s->execute([$rotaId]);
+    ok(['data' => $s->fetchAll()]);
+
+case 'set_rota_shift':
+    auth('admin');
+    $rotaId = trim($body['rota_id']     ?? '');
+    $empId  = trim($body['employee_id'] ?? '');
+    $date   = trim($body['shift_date']  ?? '');
+    $type   = trim($body['shift_type']  ?? 'off');
+    if (!$rotaId || !$empId || !$date) fail('Rota ID, employee ID and date are required.');
+    $ex = $db->prepare("SELECT id FROM duty_rota_shifts WHERE rota_id=? AND employee_id=? AND shift_date=?");
+    $ex->execute([$rotaId, $empId, $date]);
+    $row = $ex->fetch();
+    if ($row) {
+        $db->prepare("UPDATE duty_rota_shifts SET shift_type=?,start_time=?,end_time=?,notes=? WHERE id=?")->execute([
+            $type, trim($body['start_time'] ?? ''), trim($body['end_time'] ?? ''),
+            trim($body['notes'] ?? ''), $row['id'],
+        ]);
+        ok(['id' => $row['id']]);
+    } else {
+        $id = uid('RSH');
+        $db->prepare("INSERT INTO duty_rota_shifts (id,rota_id,employee_id,shift_date,shift_type,start_time,end_time,notes,created_at) VALUES (?,?,?,?,?,?,?,?,?)")->execute([
+            $id, $rotaId, $empId, $date, $type,
+            trim($body['start_time'] ?? ''), trim($body['end_time'] ?? ''),
+            trim($body['notes'] ?? ''), date(DATE_ATOM),
+        ]);
+        ok(['id' => $id]);
+    }
+
+case 'add_rota_nurse':
+    auth('admin');
+    $rotaId = trim($body['rota_id']     ?? '');
+    $empId  = trim($body['employee_id'] ?? '');
+    if (!$rotaId || !$empId) fail('Rota ID and employee ID are required.');
+    $rota = $db->prepare("SELECT * FROM duty_rotas WHERE id=?");
+    $rota->execute([$rotaId]);
+    $rota = $rota->fetch();
+    if (!$rota) fail('Rota not found.', 404);
+    $ex = $db->prepare("SELECT COUNT(*) FROM duty_rota_shifts WHERE rota_id=? AND employee_id=?");
+    $ex->execute([$rotaId, $empId]);
+    if ($ex->fetchColumn() > 0) fail('This nurse is already in the rota.');
+    $ins = $db->prepare("INSERT OR IGNORE INTO duty_rota_shifts (id,rota_id,employee_id,shift_date,shift_type,start_time,end_time,notes,created_at) VALUES (?,?,?,?,'off','','','',?)");
+    $now = date(DATE_ATOM);
+    $cur = new DateTime($rota['start_date']); $end = new DateTime($rota['end_date']);
+    while ($cur <= $end) { $ins->execute([uid('RSH'), $rotaId, $empId, $cur->format('Y-m-d'), $now]); $cur->modify('+1 day'); }
+    ok();
+
+case 'remove_rota_nurse':
+    auth('admin');
+    $rotaId = trim($body['rota_id']     ?? '');
+    $empId  = trim($body['employee_id'] ?? '');
+    if (!$rotaId || !$empId) fail('Rota ID and employee ID are required.');
+    $db->prepare("DELETE FROM duty_rota_shifts WHERE rota_id=? AND employee_id=?")->execute([$rotaId, $empId]);
+    ok();
+
+/* ── Driver Schedules ─────────────────────────────────────────── */
+case 'get_driver_schedules':
+    auth('admin');
+    $s = $db->query("SELECT d.*, COUNT(DISTINCT ds.employee_id) AS driver_count
+        FROM driver_schedules d LEFT JOIN driver_shifts ds ON ds.schedule_id = d.id
+        GROUP BY d.id ORDER BY d.start_date DESC");
+    ok(['data' => $s->fetchAll()]);
+
+case 'create_driver_schedule':
+    auth('admin');
+    $title = trim($body['title']      ?? '');
+    $start = trim($body['start_date'] ?? '');
+    $end   = trim($body['end_date']   ?? '');
+    if (!$title || !$start || !$end) fail('Title, start date and end date are required.');
+    if ($end < $start) fail('End date must be on or after start date.');
+    $id = uid('DSC');
+    $db->prepare("INSERT INTO driver_schedules (id,title,facility_id,start_date,end_date,notes,created_at) VALUES (?,?,?,?,?,?,?)")->execute([
+        $id, $title, trim($body['facility_id'] ?? ''),
+        $start, $end, trim($body['notes'] ?? ''), date(DATE_ATOM),
+    ]);
+    ok(['id' => $id]);
+
+case 'update_driver_schedule':
+    auth('admin');
+    $id = $body['id'] ?? '';
+    if (!$id) fail('Schedule ID required.');
+    $db->prepare("UPDATE driver_schedules SET title=?,facility_id=?,start_date=?,end_date=?,notes=? WHERE id=?")->execute([
+        trim($body['title']      ?? ''), trim($body['facility_id'] ?? ''),
+        trim($body['start_date'] ?? ''), trim($body['end_date']    ?? ''),
+        trim($body['notes']      ?? ''), $id,
+    ]);
+    ok();
+
+case 'delete_driver_schedule':
+    auth('admin');
+    $id = $body['id'] ?? '';
+    if (!$id) fail('Schedule ID required.');
+    $db->prepare("DELETE FROM driver_shifts WHERE schedule_id=?")->execute([$id]);
+    $db->prepare("DELETE FROM driver_schedules WHERE id=?")->execute([$id]);
+    ok();
+
+case 'get_driver_shifts':
+    auth('admin');
+    $schedId = $body['schedule_id'] ?? $_GET['schedule_id'] ?? '';
+    if (!$schedId) fail('Schedule ID required.');
+    $s = $db->prepare("SELECT ds.*, e.name AS employee_name, e.department, e.phone
+        FROM driver_shifts ds JOIN employees e ON ds.employee_id = e.id
+        WHERE ds.schedule_id=? ORDER BY e.name, ds.shift_date");
+    $s->execute([$schedId]);
+    ok(['data' => $s->fetchAll()]);
+
+case 'set_driver_shift':
+    auth('admin');
+    $schedId = trim($body['schedule_id'] ?? '');
+    $empId   = trim($body['employee_id'] ?? '');
+    $date    = trim($body['shift_date']  ?? '');
+    $type    = trim($body['shift_type']  ?? 'off');
+    if (!$schedId || !$empId || !$date) fail('Schedule ID, employee ID and date are required.');
+    $ex = $db->prepare("SELECT id FROM driver_shifts WHERE schedule_id=? AND employee_id=? AND shift_date=?");
+    $ex->execute([$schedId, $empId, $date]);
+    $row = $ex->fetch();
+    if ($row) {
+        $db->prepare("UPDATE driver_shifts SET shift_type=?,start_time=?,end_time=?,pickup_location=?,drop_location=?,vehicle=?,notes=? WHERE id=?")->execute([
+            $type,
+            trim($body['start_time']      ?? ''), trim($body['end_time']       ?? ''),
+            trim($body['pickup_location'] ?? ''), trim($body['drop_location']  ?? ''),
+            trim($body['vehicle']         ?? ''), trim($body['notes']          ?? ''), $row['id'],
+        ]);
+        ok(['id' => $row['id']]);
+    } else {
+        $id = uid('DSH');
+        $db->prepare("INSERT INTO driver_shifts (id,schedule_id,employee_id,shift_date,shift_type,start_time,end_time,pickup_location,drop_location,vehicle,notes,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
+            $id, $schedId, $empId, $date, $type,
+            trim($body['start_time']      ?? ''), trim($body['end_time']      ?? ''),
+            trim($body['pickup_location'] ?? ''), trim($body['drop_location'] ?? ''),
+            trim($body['vehicle']         ?? ''), trim($body['notes']         ?? ''), date(DATE_ATOM),
+        ]);
+        ok(['id' => $id]);
+    }
+
+case 'add_schedule_driver':
+    auth('admin');
+    $schedId = trim($body['schedule_id'] ?? '');
+    $empId   = trim($body['employee_id'] ?? '');
+    if (!$schedId || !$empId) fail('Schedule ID and employee ID are required.');
+    $sched = $db->prepare("SELECT * FROM driver_schedules WHERE id=?");
+    $sched->execute([$schedId]);
+    $sched = $sched->fetch();
+    if (!$sched) fail('Schedule not found.', 404);
+    $ex = $db->prepare("SELECT COUNT(*) FROM driver_shifts WHERE schedule_id=? AND employee_id=?");
+    $ex->execute([$schedId, $empId]);
+    if ($ex->fetchColumn() > 0) fail('This driver is already in the schedule.');
+    $ins = $db->prepare("INSERT OR IGNORE INTO driver_shifts (id,schedule_id,employee_id,shift_date,shift_type,start_time,end_time,pickup_location,drop_location,vehicle,notes,created_at) VALUES (?,?,?,?,'off','','','','','','',?)");
+    $now = date(DATE_ATOM);
+    $cur = new DateTime($sched['start_date']); $end = new DateTime($sched['end_date']);
+    while ($cur <= $end) { $ins->execute([uid('DSH'), $schedId, $empId, $cur->format('Y-m-d'), $now]); $cur->modify('+1 day'); }
+    ok();
+
+case 'remove_schedule_driver':
+    auth('admin');
+    $schedId = trim($body['schedule_id'] ?? '');
+    $empId   = trim($body['employee_id'] ?? '');
+    if (!$schedId || !$empId) fail('Schedule ID and employee ID are required.');
+    $db->prepare("DELETE FROM driver_shifts WHERE schedule_id=? AND employee_id=?")->execute([$schedId, $empId]);
+    ok();
 
 case 'serve_document':
     auth('admin');

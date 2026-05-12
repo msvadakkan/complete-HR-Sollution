@@ -220,6 +220,10 @@
         <label>Bayanti Number</label>
         <input type="text" id="m-bayanti" placeholder="Bayanti number">
       </div>
+      <div class="field-group">
+        <label>Contact / Phone Number</label>
+        <input type="tel" id="m-phone" placeholder="e.g. +971 50 123 4567">
+      </div>
 
       <div class="sub-header"><span class="dot"></span>Visa</div>
       <div class="field-row">
@@ -504,6 +508,7 @@ function viewEmp(id) {
       <div><div class="detail-label">Passport Number</div><div class="detail-value">${e.passport_number||'—'}</div></div>
       <div><div class="detail-label">Passport Expiry</div><div class="detail-value">${expiryHtml(e.passport_expiry)}</div></div>
       <div><div class="detail-label">Bayanti Number</div><div class="detail-value">${e.bayanti_number||'—'}</div></div>
+      <div><div class="detail-label">Contact / Phone</div><div class="detail-value">${e.phone ? `<a href="tel:${e.phone}" style="color:var(--teal)">${e.phone}</a>` : '—'}</div></div>
     </div>
     <div class="sub-header"><span class="dot"></span>Visa &amp; Employment</div>
     <div class="detail-grid" style="margin-bottom:18px">
@@ -553,7 +558,7 @@ function viewEmp(id) {
 function openAddModal() {
   editEmpId = null;
   document.getElementById('empModalTitle').textContent = 'Add Employee';
-  ['m-emp-id','m-name','m-dept','m-eid','m-passport','m-bayanti','m-password'].forEach(id => document.getElementById(id).value = '');
+  ['m-emp-id','m-name','m-dept','m-eid','m-passport','m-bayanti','m-password','m-phone'].forEach(id => document.getElementById(id).value = '');
   ['m-eid-exp','m-passport-exp','m-join'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('m-facility').value = '';
   document.getElementById('m-visa-em').value = '';
@@ -582,6 +587,7 @@ function openEditModal(id) {
   document.getElementById('m-passport').value      = e.passport_number || '';
   document.getElementById('m-passport-exp').value  = e.passport_expiry || '';
   document.getElementById('m-bayanti').value       = e.bayanti_number || '';
+  document.getElementById('m-phone').value         = e.phone || '';
   document.getElementById('m-visa-em').value       = e.visa_emirate || '';
   document.getElementById('m-visa-st').value       = e.visa_status || '';
   document.getElementById('m-fac-lic-st').value    = e.facility_license_status || '';
@@ -617,6 +623,7 @@ async function saveEmployee() {
     passport_number: document.getElementById('m-passport').value.trim(),
     passport_expiry: document.getElementById('m-passport-exp').value,
     bayanti_number: document.getElementById('m-bayanti').value.trim(),
+    phone: document.getElementById('m-phone').value.trim(),
     visa_emirate: document.getElementById('m-visa-em').value,
     visa_status: document.getElementById('m-visa-st').value,
     facility_license_status: document.getElementById('m-fac-lic-st').value,
