@@ -137,7 +137,7 @@ case 'add_employee':
     $exists->execute([$customId]);
     if ($exists->fetch()) fail('Employee ID "' . $customId . '" is already taken. Choose a different ID.');
     $id = $customId;
-    $db->prepare("INSERT INTO employees (id,password,name,department,facility_id,status,eid_number,eid_expiry,passport_number,passport_expiry,bayanti_number,visa_emirate,visa_status,facility_license_status,join_date,phone) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
+    $db->prepare("INSERT INTO employees (id,password,name,department,facility_id,status,eid_number,eid_expiry,passport_number,passport_expiry,bayanti_number,visa_emirate,visa_status,facility_license_status,join_date,phone,job_position,nationality,residence_address) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
         $id, $pw, $name,
         trim($body['department'] ?? ''),     trim($body['facility_id'] ?? ''),
         'active',
@@ -147,6 +147,9 @@ case 'add_employee':
         trim($body['visa_status'] ?? ''),    trim($body['facility_license_status'] ?? ''),
         trim($body['join_date'] ?? date('Y-m-d')),
         trim($body['phone'] ?? ''),
+        trim($body['job_position'] ?? ''),
+        trim($body['nationality'] ?? ''),
+        trim($body['residence_address'] ?? ''),
     ]);
     ok(['id' => $id]);
 
@@ -156,7 +159,8 @@ case 'update_employee':
     if (!$id) fail('Employee ID required.');
     $db->prepare("UPDATE employees SET password=?,name=?,department=?,facility_id=?,
         eid_number=?,eid_expiry=?,passport_number=?,passport_expiry=?,
-        bayanti_number=?,visa_emirate=?,visa_status=?,facility_license_status=?,join_date=?,phone=? WHERE id=?")->execute([
+        bayanti_number=?,visa_emirate=?,visa_status=?,facility_license_status=?,join_date=?,phone=?,
+        job_position=?,nationality=?,residence_address=? WHERE id=?")->execute([
         trim($body['password'] ?? ''),       trim($body['name'] ?? ''),
         trim($body['department'] ?? ''),     trim($body['facility_id'] ?? ''),
         trim($body['eid_number'] ?? ''),     trim($body['eid_expiry'] ?? ''),
@@ -164,6 +168,9 @@ case 'update_employee':
         trim($body['bayanti_number'] ?? ''), trim($body['visa_emirate'] ?? ''),
         trim($body['visa_status'] ?? ''),    trim($body['facility_license_status'] ?? ''),
         trim($body['join_date'] ?? ''),      trim($body['phone'] ?? ''),
+        trim($body['job_position'] ?? ''),
+        trim($body['nationality'] ?? ''),
+        trim($body['residence_address'] ?? ''),
         $id,
     ]);
     ok();

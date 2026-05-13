@@ -199,11 +199,11 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div class="field-group">
-          <label>Start Date</label>
+          <label>Start Date <span style="color:var(--red)">*</span></label>
           <input type="date" id="sm-start">
         </div>
         <div class="field-group">
-          <label>End Date</label>
+          <label>End Date <span style="color:var(--red)">*</span></label>
           <input type="date" id="sm-end">
         </div>
       </div>
@@ -316,9 +316,9 @@ async function init() {
     API.get('get_facilities')
   ]);
 
-  allSchedules  = scheds?.schedules || [];
-  allEmployees  = (emps?.employees || []).filter(e => e.status === 'active');
-  allFacilities = facs?.facilities || [];
+  allSchedules  = scheds?.data || [];
+  allEmployees  = (emps?.data  || []).filter(e => e.status === 'active');
+  allFacilities = facs?.data   || [];
 
   populateFacilitySelect();
   renderSchedCards();
@@ -388,7 +388,11 @@ function openEditSchedModal(id) {
 
 async function saveSchedule() {
   const title = document.getElementById('sm-title').value.trim();
+  const start = document.getElementById('sm-start').value;
+  const end   = document.getElementById('sm-end').value;
   if (!title) { API.showToast('Title is required.', 'error'); return; }
+  if (!start || !end) { API.showToast('Start date and end date are required.', 'error'); return; }
+  if (end < start)    { API.showToast('End date must be on or after start date.', 'error'); return; }
   const data = {
     id:          document.getElementById('sm-id').value || undefined,
     title,
@@ -403,7 +407,7 @@ async function saveSchedule() {
     API.showToast('Schedule saved.', 'success');
     closeModal('schedModal');
     const scheds = await API.get('get_driver_schedules');
-    allSchedules = scheds?.schedules || [];
+    allSchedules = scheds?.data || [];
     renderSchedCards();
   } else {
     API.showToast(res?.error || 'Failed.', 'error');
@@ -417,7 +421,7 @@ async function deleteSchedule(id) {
     API.showToast('Schedule deleted.', 'success');
     if (currentSchedId === id) showListView();
     const scheds = await API.get('get_driver_schedules');
-    allSchedules = scheds?.schedules || [];
+    allSchedules = scheds?.data || [];
     renderSchedCards();
   } else {
     API.showToast(res?.error || 'Failed.', 'error');
@@ -450,8 +454,8 @@ function showListView() {
 
 async function loadGridData() {
   const res = await API.get('get_driver_shifts', `schedule_id=${currentSchedId}`);
-  currentShifts    = res?.shifts     || [];
-  currentDriverIds = res?.driver_ids || [];
+  currentShifts    = res?.data || [];
+  currentDriverIds = [...new Set(currentShifts.map(s => s.employee_id))];
   renderGrid();
 }
 
@@ -488,8 +492,10 @@ function renderGrid() {
     return;
   }
 
+  const _empMap = {};
+  currentShifts.forEach(s => { _empMap[s.employee_id] = _empMap[s.employee_id] || { name: s.employee_name || s.employee_id, phone: s.phone || '' }; });
   body.innerHTML = currentDriverIds.map(empId => {
-    const emp = allEmployees.find(e => e.id === empId) || { id: empId, name: empId, phone: '' };
+    const emp = _empMap[empId] || { name: empId, phone: '' };
     const cells = dates.map(d => {
       const dateStr = fmtDate(d);
       const shift   = getShift(empId, dateStr);
@@ -513,9 +519,9 @@ function prevWeek() { weekStart.setDate(weekStart.getDate() - 7); renderGrid(); 
 function nextWeek() { weekStart.setDate(weekStart.getDate() + 7); renderGrid(); }
 
 function openShiftModal(empId, dateStr) {
-  const shift = getShift(empId, dateStr);
-  const emp   = allEmployees.find(e => e.id === empId);
-  document.getElementById('shiftModalTitle').textContent = `${emp?.name || empId} — ${dateStr}`;
+  const shift   = getShift(empId, dateStr);
+  const empName = currentShifts.find(s => s.employee_id === empId)?.employee_name || empId;
+  document.getElementById('shiftModalTitle').textContent = `${empName} — ${dateStr}`;
   document.getElementById('sh-emp').value     = empId;
   document.getElementById('sh-date').value    = dateStr;
   document.getElementById('sh-type').value    = shift?.shift_type || 'off';
@@ -575,8 +581,8 @@ async function addDriver() {
 }
 
 async function removeDriver(empId) {
-  const emp = allEmployees.find(e => e.id === empId);
-  if (!confirm(`Remove ${emp?.name || empId} from this schedule?`)) return;
+  const empName = currentShifts.find(s => s.employee_id === empId)?.employee_name || empId;
+  if (!confirm(`Remove ${empName} from this schedule?`)) return;
   const res = await API.post('remove_schedule_driver', { schedule_id: currentSchedId, employee_id: empId });
   if (res?.success) {
     API.showToast('Removed.', 'success');

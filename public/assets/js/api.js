@@ -172,6 +172,30 @@ const API = (() => {
     t._timer = setTimeout(() => { t.style.opacity = '0'; }, 3500);
   }
 
+  // ── Generic wrappers (used by new Scheduling pages) ─────────────
+  // Returns {success:true, ...fields} or {success:false, error:msg} — never throws.
+  const get = async (action, params = '') => {
+    try {
+      let json;
+      if (params) {
+        const res = await fetch(`${BASE}?action=${action}&${params}`, { credentials: 'same-origin' });
+        json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Request failed');
+      } else {
+        json = await call(action);
+      }
+      return { success: true, ...json };
+    } catch(e) { return { success: false, error: e.message }; }
+  };
+  const post = async (action, data = {}) => {
+    try { const json = await call(action, data); return { success: true, ...json }; }
+    catch(e) { return { success: false, error: e.message }; }
+  };
+  const checkAuth = async () => {
+    try { const r = await call('session'); return r.session || null; }
+    catch { return null; }
+  };
+
   return {
     getSession, loginEmployee, loginAdmin, logout,
     getFacilities, addFacility, updateFacility, deleteFacility,
@@ -184,6 +208,7 @@ const API = (() => {
     getPayroll, addPayroll, updatePayroll, deletePayroll,
     getCompanyDocs, addCompanyDoc, updateCompanyDoc, deleteCompanyDoc, uploadCompanyDoc,
     getExpiringDocs, getStats,
+    get, post, checkAuth,
     fmtDate, fmtDateTime, fmtAED, fmtPeriod, initials, showToast, calcLeaveBalance, calcGratuity,
   };
 })();

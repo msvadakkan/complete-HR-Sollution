@@ -201,13 +201,19 @@ body { background:linear-gradient(135deg,#e8f5f5 0%,#f7f9f9 55%,#fdf8ee 100%); m
           <div><div class="detail-label">Passport Number</div><div class="detail-value" id="pPass">—</div></div>
           <div><div class="detail-label">Passport Expiry</div><div class="detail-value" id="pPassExp">—</div></div>
           <div><div class="detail-label">Bayanti Number</div><div class="detail-value" id="pBayanti">—</div></div>
+          <div><div class="detail-label">Nationality</div><div class="detail-value" id="pNationality">—</div></div>
         </div>
         <div class="sub-header"><span class="dot"></span>Visa &amp; Employment</div>
         <div class="detail-grid">
+          <div><div class="detail-label">Job Position</div><div class="detail-value" id="pJobPosition">—</div></div>
           <div><div class="detail-label">Visa Emirate</div><div class="detail-value" id="pVisaEm">—</div></div>
           <div><div class="detail-label">Visa Status</div><div class="detail-value" id="pVisaSt">—</div></div>
           <div><div class="detail-label">Join Date</div><div class="detail-value" id="pJoin">—</div></div>
           <div><div class="detail-label">Employee ID</div><div class="detail-value" id="pEmpId">—</div></div>
+        </div>
+        <div id="pAddressSection" style="display:none">
+          <div class="sub-header" style="margin-top:18px"><span class="dot"></span>Residence</div>
+          <div style="font-size:13.5px;color:var(--text-mid);padding:6px 0 10px;line-height:1.6" id="pAddress"></div>
         </div>
       </div>
     </div>
@@ -271,7 +277,7 @@ const ICONS = {
     empData       = meRes.data;
     empPayroll    = payRes.data;
     empDocs       = docsRes.data;
-    empAttendance = (attRes?.records || []).filter(r => r.employee_id === empData.id);
+    empAttendance = (attRes?.data || []).filter(r => r.employee_id === empData.id);
     const facilityName = facsRes.data.find(f => f.id === empData.facility_id)?.name || empData.facility_id || '—';
     document.getElementById('loadingScreen').style.display = 'none';
     document.getElementById('appWrap').style.display = '';
@@ -319,15 +325,21 @@ function setExpiryEl(id, str) {
 }
 
 function renderProfile(emp) {
-  document.getElementById('pEmpId').textContent   = emp.id;
-  document.getElementById('pEid').textContent     = emp.eid_number || '—';
-  document.getElementById('pPass').textContent    = emp.passport_number || '—';
-  document.getElementById('pBayanti').textContent = emp.bayanti_number || '—';
-  document.getElementById('pVisaEm').textContent  = emp.visa_emirate || '—';
-  document.getElementById('pVisaSt').textContent  = emp.visa_status || '—';
-  document.getElementById('pJoin').textContent    = API.fmtDate(emp.join_date);
+  document.getElementById('pEmpId').textContent       = emp.id;
+  document.getElementById('pEid').textContent         = emp.eid_number || '—';
+  document.getElementById('pPass').textContent        = emp.passport_number || '—';
+  document.getElementById('pBayanti').textContent     = emp.bayanti_number || '—';
+  document.getElementById('pNationality').textContent = emp.nationality || '—';
+  document.getElementById('pJobPosition').textContent = emp.job_position || '—';
+  document.getElementById('pVisaEm').textContent      = emp.visa_emirate || '—';
+  document.getElementById('pVisaSt').textContent      = emp.visa_status || '—';
+  document.getElementById('pJoin').textContent        = API.fmtDate(emp.join_date);
   setExpiryEl('pEidExp',  emp.eid_expiry);
   setExpiryEl('pPassExp', emp.passport_expiry);
+  if (emp.residence_address) {
+    document.getElementById('pAddress').textContent = emp.residence_address;
+    document.getElementById('pAddressSection').style.display = '';
+  }
 }
 
 function renderRequests(leaves) {

@@ -286,9 +286,9 @@ async function init() {
     API.get('get_attendance_stats')
   ]);
 
-  allRecords   = recs?.records   || [];
-  allEmployees = (emps?.employees || []).filter(e => e.status === 'active');
-  allFacilities = facs?.facilities || [];
+  allRecords    = recs?.data  || [];
+  allEmployees  = (emps?.data || []).filter(e => e.status === 'active');
+  allFacilities = facs?.data  || [];
 
   populateFacilityFilters();
   populateEmployeeSelects();
@@ -311,17 +311,21 @@ function populateEmployeeSelects() {
 }
 
 function renderStats(stats) {
-  const today = new Date().toISOString().slice(0,10);
-  const s = stats || {};
+  const t = stats?.today   || {};
+  const m = stats?.month   || {};
+  const todayPresent = t.present  || 0;
+  const todayAbsent  = t.absent   || 0;
+  const todayLate    = t.late     || 0;
+  const monthTotal   = Object.values(m).reduce((a, b) => a + b, 0);
   const grid = document.getElementById('statsGrid');
   grid.innerHTML = `
-    <div class="stat-card"><div class="stat-value">${s.today_present ?? 0}</div><div class="stat-label">Present Today</div></div>
-    <div class="stat-card"><div class="stat-value">${s.today_absent ?? 0}</div><div class="stat-label">Absent Today</div></div>
-    <div class="stat-card"><div class="stat-value">${s.today_late ?? 0}</div><div class="stat-label">Late Today</div></div>
-    <div class="stat-card"><div class="stat-value">${s.month_records ?? 0}</div><div class="stat-label">This Month Records</div></div>
-    <div class="stat-card"><div class="stat-value">${s.total_records ?? 0}</div><div class="stat-label">Total Records</div></div>
+    <div class="stat-card"><div class="stat-value">${todayPresent}</div><div class="stat-label">Present Today</div></div>
+    <div class="stat-card"><div class="stat-value">${todayAbsent}</div><div class="stat-label">Absent Today</div></div>
+    <div class="stat-card"><div class="stat-value">${todayLate}</div><div class="stat-label">Late Today</div></div>
+    <div class="stat-card"><div class="stat-value">${monthTotal}</div><div class="stat-label">This Month Records</div></div>
+    <div class="stat-card"><div class="stat-value">${allRecords.length}</div><div class="stat-label">Total Records</div></div>
   `;
-  document.getElementById('summaryText').textContent = `${s.today_present ?? 0} present · ${s.today_absent ?? 0} absent today`;
+  document.getElementById('summaryText').textContent = `${todayPresent} present · ${todayAbsent} absent today`;
 }
 
 function getEmployeeName(id) {
@@ -350,8 +354,8 @@ function renderTable() {
   const facility= document.getElementById('facilityFilter').value;
 
   let rows = allRecords.filter(r => {
-    const name = getEmployeeName(r.employee_id).toLowerCase();
-    const facId = getEmployeeFacility(r.employee_id);
+    const name = (r.employee_name || r.employee_id || '').toLowerCase();
+    const facId = r.facility_id;
     if (search && !name.includes(search)) return false;
     if (from && r.date < from) return false;
     if (to   && r.date > to)   return false;
@@ -371,8 +375,8 @@ function renderTable() {
   document.getElementById('emptyState').style.display = 'none';
   tbody.innerHTML = rows.map(r => `
     <tr>
-      <td>${getEmployeeName(r.employee_id)}</td>
-      <td>${getFacilityName(getEmployeeFacility(r.employee_id))}</td>
+      <td>${r.employee_name || r.employee_id}</td>
+      <td>${getFacilityName(r.facility_id)}</td>
       <td>${r.date}</td>
       <td>${statusBadge(r.status)}</td>
       <td>${r.check_in || '—'}</td>
@@ -516,7 +520,7 @@ async function saveBulk() {
 
   if (!rows.length) { API.showToast('No employees to mark.', 'error'); return; }
 
-  const res = await API.post('bulk_mark_attendance', { records: rows });
+  const res = await API.post('bulk_mark_attendance', { rows: rows });
   if (res?.success) {
     API.showToast(`Marked ${rows.length} employees.`, 'success');
     closeModal('bulkModal');
@@ -531,7 +535,7 @@ async function refreshData() {
     API.get('get_attendance'),
     API.get('get_attendance_stats')
   ]);
-  allRecords = recs?.records || [];
+  allRecords = recs?.data || [];
   renderStats(stats);
   renderTable();
 }
@@ -539,8 +543,8 @@ async function refreshData() {
 function exportExcel() {
   if (!allRecords.length) { API.showToast('No records to export.', 'error'); return; }
   const rows = allRecords.map(r => ({
-    'Employee':   getEmployeeName(r.employee_id),
-    'Facility':   getFacilityName(getEmployeeFacility(r.employee_id)),
+    'Employee':   r.employee_name || r.employee_id,
+    'Facility':   getFacilityName(r.facility_id),
     'Date':       r.date,
     'Status':     r.status,
     'Check In':   r.check_in  || '',

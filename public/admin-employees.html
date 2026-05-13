@@ -201,6 +201,16 @@
         <select id="m-facility"><option value="">— Select facility —</option></select>
         <div class="error-msg">Required.</div>
       </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label>Job Position</label>
+          <input type="text" id="m-job-position" placeholder="e.g. Senior Nurse, Pharmacist, Driver">
+        </div>
+        <div class="field-group">
+          <label>Nationality</label>
+          <input type="text" id="m-nationality" placeholder="e.g. Indian, Filipino, Pakistani">
+        </div>
+      </div>
 
       <div class="divider"></div>
       <div class="sub-header"><span class="dot"></span>Emirates ID</div>
@@ -273,6 +283,10 @@
           <label>Join Date</label>
           <input type="date" id="m-join">
         </div>
+      </div>
+      <div class="field-group">
+        <label>Residence Address</label>
+        <textarea id="m-address" rows="2" placeholder="Apartment, building, street, area, emirate" style="resize:vertical;min-height:64px"></textarea>
       </div>
     </div>
     <div class="modal-footer">
@@ -510,7 +524,7 @@ function viewEmp(id) {
       <div style="width:54px;height:54px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;flex-shrink:0">${API.initials(e.name)}</div>
       <div>
         <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#fff">${e.name}</div>
-        <div style="font-size:12.5px;color:rgba(255,255,255,.75)">${e.department||'—'} · ${facName(e.facility_id)} · ${e.id}</div>
+        <div style="font-size:12.5px;color:rgba(255,255,255,.75)">${e.job_position||e.department||'—'} · ${facName(e.facility_id)} · ${e.id}</div>
         <div style="margin-top:5px"><span class="badge badge-${e.status}">${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></div>
       </div>
     </div>
@@ -521,16 +535,20 @@ function viewEmp(id) {
       <div><div class="detail-label">Passport Number</div><div class="detail-value">${e.passport_number||'—'}</div></div>
       <div><div class="detail-label">Passport Expiry</div><div class="detail-value">${expiryHtml(e.passport_expiry)}</div></div>
       <div><div class="detail-label">Bayanti Number</div><div class="detail-value">${e.bayanti_number||'—'}</div></div>
+      <div><div class="detail-label">Nationality</div><div class="detail-value">${e.nationality||'—'}</div></div>
       <div><div class="detail-label">Contact / Phone</div><div class="detail-value">${e.phone ? `<a href="tel:${e.phone}" style="color:var(--teal)">${e.phone}</a>` : '—'}</div></div>
     </div>
     <div class="sub-header"><span class="dot"></span>Visa &amp; Employment</div>
     <div class="detail-grid" style="margin-bottom:18px">
+      <div><div class="detail-label">Job Position</div><div class="detail-value">${e.job_position||'—'}</div></div>
+      <div><div class="detail-label">Department</div><div class="detail-value">${e.department||'—'}</div></div>
       <div><div class="detail-label">Visa Emirate</div><div class="detail-value">${e.visa_emirate||'—'}</div></div>
       <div><div class="detail-label">Visa Status</div><div class="detail-value">${e.visa_status||'—'}</div></div>
       <div><div class="detail-label">Facility Licence Status</div><div class="detail-value">${e.facility_license_status||'—'}</div></div>
       <div><div class="detail-label">Join Date</div><div class="detail-value">${API.fmtDate(e.join_date)}</div></div>
       <div><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-${e.status}">${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></div></div>
     </div>
+    ${e.residence_address ? `<div class="sub-header"><span class="dot"></span>Residence</div><div style="font-size:13.5px;color:var(--text-mid);padding:10px 0;margin-bottom:18px;line-height:1.6">${e.residence_address}</div>` : ''}
     <div class="sub-header"><span class="dot"></span>Leave Balance</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px">
       <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;border:1px solid var(--border)">
@@ -571,8 +589,9 @@ function viewEmp(id) {
 function openAddModal() {
   editEmpId = null;
   document.getElementById('empModalTitle').textContent = 'Add Employee';
-  ['m-emp-id','m-name','m-dept','m-eid','m-passport','m-bayanti','m-password','m-phone'].forEach(id => document.getElementById(id).value = '');
+  ['m-emp-id','m-name','m-dept','m-eid','m-passport','m-bayanti','m-password','m-phone','m-job-position','m-nationality'].forEach(id => document.getElementById(id).value = '');
   ['m-eid-exp','m-passport-exp','m-join'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-address').value = '';
   document.getElementById('m-facility').value = '';
   document.getElementById('m-visa-em').value = '';
   document.getElementById('m-visa-st').value = '';
@@ -605,6 +624,9 @@ function openEditModal(id) {
   document.getElementById('m-visa-st').value       = e.visa_status || '';
   document.getElementById('m-fac-lic-st').value    = e.facility_license_status || '';
   document.getElementById('m-join').value          = e.join_date || '';
+  document.getElementById('m-job-position').value  = e.job_position || '';
+  document.getElementById('m-nationality').value   = e.nationality || '';
+  document.getElementById('m-address').value       = e.residence_address || '';
   document.querySelectorAll('#empModal .field-group').forEach(fg => fg.classList.remove('has-error'));
   document.getElementById('empModal').classList.add('show');
 }
@@ -641,6 +663,9 @@ async function saveEmployee() {
     visa_status: document.getElementById('m-visa-st').value,
     facility_license_status: document.getElementById('m-fac-lic-st').value,
     join_date: document.getElementById('m-join').value,
+    job_position: document.getElementById('m-job-position').value.trim(),
+    nationality: document.getElementById('m-nationality').value.trim(),
+    residence_address: document.getElementById('m-address').value.trim(),
   };
 
   const btn = document.getElementById('btnSaveEmp');

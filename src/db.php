@@ -42,7 +42,18 @@ function initDB(PDO $db): void {
             visa_emirate             TEXT NOT NULL DEFAULT '',
             visa_status              TEXT NOT NULL DEFAULT '',
             facility_license_status  TEXT NOT NULL DEFAULT '',
-            join_date                TEXT NOT NULL DEFAULT ''
+            join_date                TEXT NOT NULL DEFAULT '',
+            job_position             TEXT NOT NULL DEFAULT '',
+            nationality              TEXT NOT NULL DEFAULT '',
+            residence_address        TEXT NOT NULL DEFAULT '',
+            ref_label                TEXT NOT NULL DEFAULT 'Bayanti Number'
+        );
+        CREATE TABLE IF NOT EXISTS employee_custom_fields (
+            id          TEXT PRIMARY KEY,
+            employee_id TEXT NOT NULL,
+            field_name  TEXT NOT NULL,
+            field_value TEXT NOT NULL DEFAULT '',
+            order_num   INTEGER NOT NULL DEFAULT 0
         );
         CREATE TABLE IF NOT EXISTS employee_documents (
             id            TEXT PRIMARY KEY,
@@ -202,6 +213,9 @@ function initDB(PDO $db): void {
     try { $db->exec("ALTER TABLE employee_documents ADD COLUMN file_name TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employees ADD COLUMN facility_license_status TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employees ADD COLUMN phone TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
+    try { $db->exec("ALTER TABLE employees ADD COLUMN job_position TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
+    try { $db->exec("ALTER TABLE employees ADD COLUMN nationality TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
+    try { $db->exec("ALTER TABLE employees ADD COLUMN residence_address TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     seedDB($db);
 }
 
