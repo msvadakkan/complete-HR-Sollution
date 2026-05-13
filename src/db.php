@@ -221,13 +221,15 @@ function initDB(PDO $db): void {
 }
 
 function seedDB(PDO $db): void {
-    // Default admin password — INSERT OR IGNORE so it never overwrites a password the user set
-    $db->exec("INSERT OR IGNORE INTO settings VALUES ('admin_pass','admin123')");
+    // Ensure key exists first (INSERT OR IGNORE won't touch existing rows)
+    $db->exec("INSERT OR IGNORE INTO settings VALUES ('admin_pass','')");
+    // If the password is still empty (never set up), apply the default demo password
+    $db->exec("UPDATE settings SET value='admin123' WHERE key='admin_pass' AND value=''");
 
     // Demo facility
     $db->exec("INSERT OR IGNORE INTO facilities (id,name,license) VALUES ('FAC_DEMO','Main Clinic','LIC-DEMO-001')");
 
-    // Demo employee — for testing employee login (ID: DEMO001  Password: demo123)
+    // Demo employee — employee login: ID = DEMO001, Password = demo123
     $db->prepare(
         "INSERT OR IGNORE INTO employees
          (id,password,name,department,facility_id,status,
