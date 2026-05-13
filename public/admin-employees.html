@@ -239,9 +239,19 @@
         </div>
       </div>
 
-      <div class="field-group">
-        <label>Bayanti Number</label>
-        <input type="text" id="m-bayanti" placeholder="Bayanti number">
+      <div class="field-row">
+        <div class="field-group" style="flex:0 0 200px">
+          <label>Reference Type</label>
+          <select id="m-ref-label">
+            <option value="Bayanti Number">Bayanti Number</option>
+            <option value="Employee Reference">Employee Reference</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Reference Value</label>
+          <input type="text" id="m-bayanti" placeholder="Reference number or value">
+        </div>
       </div>
       <div class="field-group">
         <label>Contact / Phone Number</label>
@@ -288,6 +298,11 @@
         <label>Residence Address</label>
         <textarea id="m-address" rows="2" placeholder="Apartment, building, street, area, emirate" style="resize:vertical;min-height:64px"></textarea>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:4px">
+        <div class="sub-header" style="margin:0"><span class="dot"></span>Custom Fields</div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="addCustomFieldRow()">+ Add Field</button>
+      </div>
+      <div id="customFieldsForm"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('empModal')">Cancel</button>
@@ -406,6 +421,31 @@ let facilitiesMap = {};
 let allLeaves     = [];
 let editEmpId     = null;
 let facEmpId      = null;
+let customFieldRows = [];
+
+function addCustomFieldRow(name = '', value = '') {
+  customFieldRows.push({ name, value });
+  renderCustomFieldRows();
+}
+
+function removeCustomFieldRow(idx) {
+  customFieldRows.splice(idx, 1);
+  renderCustomFieldRows();
+}
+
+function renderCustomFieldRows() {
+  document.getElementById('customFieldsForm').innerHTML = customFieldRows.length
+    ? customFieldRows.map((f, i) => `
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:7px">
+          <input type="text" placeholder="Field name (e.g. Bank Account)" value="${f.name.replace(/"/g,'&quot;')}"
+            oninput="customFieldRows[${i}].name=this.value" style="font-size:13px">
+          <input type="text" placeholder="Value" value="${f.value.replace(/"/g,'&quot;')}"
+            oninput="customFieldRows[${i}].value=this.value" style="font-size:13px">
+          <button type="button" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;padding:5px 9px"
+            onclick="removeCustomFieldRow(${i})">✕</button>
+        </div>`).join('')
+    : '<div style="font-size:12.5px;color:var(--text-light);padding:6px 0 4px">No custom fields. Click "+ Add Field" above to add one.</div>';
+}
 
 (async () => {
   try {
@@ -505,7 +545,7 @@ function clearFilters() {
 }
 
 // ── View Employee ─────────────────────────────────────────────
-function viewEmp(id) {
+async function viewEmp(id) {
   const e = allEmployees.find(x => x.id === id);
   if (!e) return;
   const eLeaves = allLeaves.filter(l => l.employee_id === id);
@@ -534,7 +574,7 @@ function viewEmp(id) {
       <div><div class="detail-label">Emirates ID Expiry</div><div class="detail-value">${expiryHtml(e.eid_expiry)}</div></div>
       <div><div class="detail-label">Passport Number</div><div class="detail-value">${e.passport_number||'—'}</div></div>
       <div><div class="detail-label">Passport Expiry</div><div class="detail-value">${expiryHtml(e.passport_expiry)}</div></div>
-      <div><div class="detail-label">Bayanti Number</div><div class="detail-value">${e.bayanti_number||'—'}</div></div>
+      <div><div class="detail-label">${e.ref_label||'Bayanti Number'}</div><div class="detail-value">${e.bayanti_number||'—'}</div></div>
       <div><div class="detail-label">Nationality</div><div class="detail-value">${e.nationality||'—'}</div></div>
       <div><div class="detail-label">Contact / Phone</div><div class="detail-value">${e.phone ? `<a href="tel:${e.phone}" style="color:var(--teal)">${e.phone}</a>` : '—'}</div></div>
     </div>
@@ -549,6 +589,7 @@ function viewEmp(id) {
       <div><div class="detail-label">Status</div><div class="detail-value"><span class="badge badge-${e.status}">${e.status.charAt(0).toUpperCase()+e.status.slice(1)}</span></div></div>
     </div>
     ${e.residence_address ? `<div class="sub-header"><span class="dot"></span>Residence</div><div style="font-size:13.5px;color:var(--text-mid);padding:10px 0;margin-bottom:18px;line-height:1.6">${e.residence_address}</div>` : ''}
+    <div id="viewCustomFields"></div>
     <div class="sub-header"><span class="dot"></span>Leave Balance</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px">
       <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:12px 14px;text-align:center;border:1px solid var(--border)">
@@ -583,6 +624,17 @@ function viewEmp(id) {
       <button class="btn btn-danger" onclick="closeModal('viewModal');triggerConfirm('resign','${e.id}','${esc(e.name)}')">Mark Resigned</button>`;
   }
   document.getElementById('viewModal').classList.add('show');
+  const cfRes = await API.get('get_custom_fields', `employee_id=${id}`);
+  const cfData = cfRes?.data || [];
+  const cfEl = document.getElementById('viewCustomFields');
+  if (cfEl) {
+    cfEl.innerHTML = cfData.length
+      ? `<div class="sub-header"><span class="dot"></span>Custom Fields</div>
+         <div class="detail-grid" style="margin-bottom:18px">${cfData.map(f =>
+           `<div><div class="detail-label">${f.field_name}</div><div class="detail-value">${f.field_value||'—'}</div></div>`
+         ).join('')}</div>`
+      : '';
+  }
 }
 
 // ── Add/Edit Modal ─────────────────────────────────────────────
@@ -591,7 +643,10 @@ function openAddModal() {
   document.getElementById('empModalTitle').textContent = 'Add Employee';
   ['m-emp-id','m-name','m-dept','m-eid','m-passport','m-bayanti','m-password','m-phone','m-job-position','m-nationality'].forEach(id => document.getElementById(id).value = '');
   ['m-eid-exp','m-passport-exp','m-join'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('m-address').value = '';
+  document.getElementById('m-address').value   = '';
+  document.getElementById('m-ref-label').value = 'Bayanti Number';
+  customFieldRows = [];
+  renderCustomFieldRows();
   document.getElementById('m-facility').value = '';
   document.getElementById('m-visa-em').value = '';
   document.getElementById('m-visa-st').value = '';
@@ -602,7 +657,7 @@ function openAddModal() {
   document.getElementById('empModal').classList.add('show');
 }
 
-function openEditModal(id) {
+async function openEditModal(id) {
   const e = allEmployees.find(x => x.id === id);
   if (!e) return;
   editEmpId = id;
@@ -627,8 +682,14 @@ function openEditModal(id) {
   document.getElementById('m-job-position').value  = e.job_position || '';
   document.getElementById('m-nationality').value   = e.nationality || '';
   document.getElementById('m-address').value       = e.residence_address || '';
+  document.getElementById('m-ref-label').value     = e.ref_label || 'Bayanti Number';
+  customFieldRows = [];
+  renderCustomFieldRows();
   document.querySelectorAll('#empModal .field-group').forEach(fg => fg.classList.remove('has-error'));
   document.getElementById('empModal').classList.add('show');
+  const cf = await API.get('get_custom_fields', `employee_id=${id}`);
+  customFieldRows = (cf?.data || []).map(f => ({ name: f.field_name, value: f.field_value }));
+  renderCustomFieldRows();
 }
 
 function fErr(id, msg) { const el=document.getElementById(id); el.classList.add('has-error'); if(msg) el.querySelector('.error-msg').textContent=msg; }
@@ -666,20 +727,28 @@ async function saveEmployee() {
     job_position: document.getElementById('m-job-position').value.trim(),
     nationality: document.getElementById('m-nationality').value.trim(),
     residence_address: document.getElementById('m-address').value.trim(),
+    ref_label: document.getElementById('m-ref-label').value,
   };
 
   const btn = document.getElementById('btnSaveEmp');
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
+    let savedId;
     if (editEmpId) {
       await API.updateEmployee(editEmpId, data);
       const idx = allEmployees.findIndex(e => e.id === editEmpId);
       if (idx >= 0) allEmployees[idx] = { ...allEmployees[idx], ...data };
+      savedId = editEmpId;
       API.showToast('Employee updated.', 'success');
     } else {
       const res = await API.addEmployee(data);
       allEmployees.push({ id: res.id, status:'active', ...data });
+      savedId = res.id;
       API.showToast('Employee added.', 'success');
+    }
+    const validFields = customFieldRows.filter(f => f.name.trim());
+    if (validFields.length || editEmpId) {
+      await API.post('replace_custom_fields', { employee_id: savedId, fields: validFields });
     }
     closeModal('empModal');
     renderTable();
@@ -788,14 +857,17 @@ function exportExcel() {
     'EID Expiry':       e.eid_expiry || '',
     'Passport Number':  e.passport_number || '',
     'Passport Expiry':  e.passport_expiry || '',
-    'Bayanti Number':   e.bayanti_number || '',
+    [e.ref_label||'Bayanti Number']: e.bayanti_number || '',
     'Visa Emirate':              e.visa_emirate || '',
     'Visa Status':               e.visa_status || '',
     'Facility Licence Status':   e.facility_license_status || '',
     'Join Date':                 e.join_date || '',
+    'Job Position':              e.job_position || '',
+    'Nationality':               e.nationality || '',
+    'Phone':                     e.phone || '',
   }));
   const ws = XLSX.utils.json_to_sheet(data);
-  ws['!cols'] = [12,22,16,24,10,20,12,18,14,14,14,16,12].map(w => ({ wch: w }));
+  ws['!cols'] = [12,22,16,24,10,20,12,18,14,14,14,16,12,14,14,14].map(w => ({ wch: w }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Employees');
   XLSX.writeFile(wb, 'employees-report-' + new Date().toISOString().slice(0,10) + '.xlsx');

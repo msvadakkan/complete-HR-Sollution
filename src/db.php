@@ -216,6 +216,7 @@ function initDB(PDO $db): void {
     try { $db->exec("ALTER TABLE employees ADD COLUMN job_position TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employees ADD COLUMN nationality TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
     try { $db->exec("ALTER TABLE employees ADD COLUMN residence_address TEXT NOT NULL DEFAULT ''"); } catch (\Throwable $e) {}
+    try { $db->exec("ALTER TABLE employees ADD COLUMN ref_label TEXT NOT NULL DEFAULT 'Bayanti Number'"); } catch (\Throwable $e) {}
     seedDB($db);
 }
 

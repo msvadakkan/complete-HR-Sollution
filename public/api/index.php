@@ -137,7 +137,7 @@ case 'add_employee':
     $exists->execute([$customId]);
     if ($exists->fetch()) fail('Employee ID "' . $customId . '" is already taken. Choose a different ID.');
     $id = $customId;
-    $db->prepare("INSERT INTO employees (id,password,name,department,facility_id,status,eid_number,eid_expiry,passport_number,passport_expiry,bayanti_number,visa_emirate,visa_status,facility_license_status,join_date,phone,job_position,nationality,residence_address) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
+    $db->prepare("INSERT INTO employees (id,password,name,department,facility_id,status,eid_number,eid_expiry,passport_number,passport_expiry,bayanti_number,visa_emirate,visa_status,facility_license_status,join_date,phone,job_position,nationality,residence_address,ref_label) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute([
         $id, $pw, $name,
         trim($body['department'] ?? ''),     trim($body['facility_id'] ?? ''),
         'active',
@@ -150,6 +150,7 @@ case 'add_employee':
         trim($body['job_position'] ?? ''),
         trim($body['nationality'] ?? ''),
         trim($body['residence_address'] ?? ''),
+        trim($body['ref_label'] ?? 'Bayanti Number'),
     ]);
     ok(['id' => $id]);
 
@@ -160,7 +161,7 @@ case 'update_employee':
     $db->prepare("UPDATE employees SET password=?,name=?,department=?,facility_id=?,
         eid_number=?,eid_expiry=?,passport_number=?,passport_expiry=?,
         bayanti_number=?,visa_emirate=?,visa_status=?,facility_license_status=?,join_date=?,phone=?,
-        job_position=?,nationality=?,residence_address=? WHERE id=?")->execute([
+        job_position=?,nationality=?,residence_address=?,ref_label=? WHERE id=?")->execute([
         trim($body['password'] ?? ''),       trim($body['name'] ?? ''),
         trim($body['department'] ?? ''),     trim($body['facility_id'] ?? ''),
         trim($body['eid_number'] ?? ''),     trim($body['eid_expiry'] ?? ''),
@@ -171,6 +172,7 @@ case 'update_employee':
         trim($body['job_position'] ?? ''),
         trim($body['nationality'] ?? ''),
         trim($body['residence_address'] ?? ''),
+        trim($body['ref_label'] ?? 'Bayanti Number'),
         $id,
     ]);
     ok();
@@ -187,6 +189,29 @@ case 'resign_employee':
     $id = $body['id'] ?? '';
     if (!$id) fail('Employee ID required.');
     $db->prepare("UPDATE employees SET status='resigned' WHERE id=?")->execute([$id]);
+    ok();
+
+/* ── Employee Custom Fields ───────────────────────────────────── */
+case 'get_custom_fields':
+    auth('admin');
+    $empId = $body['employee_id'] ?? $_GET['employee_id'] ?? '';
+    if (!$empId) fail('Employee ID required.');
+    $s = $db->prepare("SELECT * FROM employee_custom_fields WHERE employee_id=? ORDER BY order_num, id");
+    $s->execute([$empId]);
+    ok(['data' => $s->fetchAll()]);
+
+case 'replace_custom_fields':
+    auth('admin');
+    $empId  = trim($body['employee_id'] ?? '');
+    $fields = $body['fields'] ?? [];
+    if (!$empId) fail('Employee ID required.');
+    $db->prepare("DELETE FROM employee_custom_fields WHERE employee_id=?")->execute([$empId]);
+    $ins = $db->prepare("INSERT INTO employee_custom_fields (id,employee_id,field_name,field_value,order_num) VALUES (?,?,?,?,?)");
+    foreach (array_values($fields) as $i => $f) {
+        $fname = trim($f['name'] ?? '');
+        if (!$fname) continue;
+        $ins->execute([uid('CF'), $empId, $fname, trim($f['value'] ?? ''), $i]);
+    }
     ok();
 
 /* ── Employee Documents ───────────────────────────────────────── */

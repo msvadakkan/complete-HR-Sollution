@@ -200,7 +200,7 @@ body { background:linear-gradient(135deg,#e8f5f5 0%,#f7f9f9 55%,#fdf8ee 100%); m
           <div><div class="detail-label">Emirates ID Expiry</div><div class="detail-value" id="pEidExp">—</div></div>
           <div><div class="detail-label">Passport Number</div><div class="detail-value" id="pPass">—</div></div>
           <div><div class="detail-label">Passport Expiry</div><div class="detail-value" id="pPassExp">—</div></div>
-          <div><div class="detail-label">Bayanti Number</div><div class="detail-value" id="pBayanti">—</div></div>
+          <div><div class="detail-label" id="pRefLabel">Bayanti Number</div><div class="detail-value" id="pBayanti">—</div></div>
           <div><div class="detail-label">Nationality</div><div class="detail-value" id="pNationality">—</div></div>
         </div>
         <div class="sub-header"><span class="dot"></span>Visa &amp; Employment</div>
@@ -307,7 +307,7 @@ function renderHeader(emp, session, facilityName) {
   document.getElementById('welcomeInitials').textContent  = init;
   document.getElementById('profileInitials').textContent  = init;
   document.getElementById('profileName').textContent      = emp.name;
-  document.getElementById('profileMeta').textContent      = (emp.department||'—') + ' · ' + emp.id;
+  document.getElementById('profileMeta').textContent      = (emp.job_position||emp.department||'—') + ' · ' + emp.id;
 }
 
 function expiryClass(str) {
@@ -328,6 +328,7 @@ function renderProfile(emp) {
   document.getElementById('pEmpId').textContent       = emp.id;
   document.getElementById('pEid').textContent         = emp.eid_number || '—';
   document.getElementById('pPass').textContent        = emp.passport_number || '—';
+  document.getElementById('pRefLabel').textContent    = emp.ref_label || 'Bayanti Number';
   document.getElementById('pBayanti').textContent     = emp.bayanti_number || '—';
   document.getElementById('pNationality').textContent = emp.nationality || '—';
   document.getElementById('pJobPosition').textContent = emp.job_position || '—';
