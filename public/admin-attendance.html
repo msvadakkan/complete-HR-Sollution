@@ -269,9 +269,8 @@
 </div>
 
 <script src="assets/js/api.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
-/* global XLSX */
+/* XLSX loaded on-demand in exportExcel() */
 let allRecords = [], allEmployees = [], allFacilities = [];
 
 async function init() {
@@ -540,8 +539,19 @@ async function refreshData() {
   renderTable();
 }
 
-function exportExcel() {
+async function exportExcel() {
   if (!allRecords.length) { API.showToast('No records to export.', 'error'); return; }
+  if (typeof XLSX === 'undefined') {
+    try {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Could not load XLSX library. Check your internet connection.'));
+        document.head.appendChild(s);
+      });
+    } catch(e) { API.showToast(e.message, 'error'); return; }
+  }
   const rows = allRecords.map(r => ({
     'Employee':   r.employee_name || r.employee_id,
     'Facility':   getFacilityName(r.facility_id),

@@ -221,6 +221,24 @@ function initDB(PDO $db): void {
 }
 
 function seedDB(PDO $db): void {
-    // Just ensure the admin_pass key exists (empty = setup required)
-    $db->exec("INSERT OR IGNORE INTO settings VALUES ('admin_pass','')");
+    // Default admin password — INSERT OR IGNORE so it never overwrites a password the user set
+    $db->exec("INSERT OR IGNORE INTO settings VALUES ('admin_pass','admin123')");
+
+    // Demo facility
+    $db->exec("INSERT OR IGNORE INTO facilities (id,name,license) VALUES ('FAC_DEMO','Main Clinic','LIC-DEMO-001')");
+
+    // Demo employee — for testing employee login (ID: DEMO001  Password: demo123)
+    $db->prepare(
+        "INSERT OR IGNORE INTO employees
+         (id,password,name,department,facility_id,status,
+          eid_number,eid_expiry,passport_number,passport_expiry,
+          bayanti_number,visa_emirate,visa_status,facility_license_status,
+          join_date,phone,job_position,nationality,residence_address,ref_label)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    )->execute([
+        'DEMO001','demo123','Demo Employee','General','FAC_DEMO','active',
+        '','','','',
+        '','','','',
+        date('Y-m-d'),'','Staff','','','Bayanti Number',
+    ]);
 }
